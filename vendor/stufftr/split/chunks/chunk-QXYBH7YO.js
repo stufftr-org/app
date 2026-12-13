@@ -1,0 +1,2 @@
+var c=e=>e.normalize("NFKD").replace(/\p{M}/gu,""),r=(e,t={})=>{let p=e.toLowerCase(),o=t.foldAccents?c(p):p;return(t.punctuation==="separate"?o.replace(/[^\p{L}\p{N}]+/gu,"-"):o.replace(/\s+/g,"-").replace(/[^\p{L}\p{N}-]/gu,"")).replace(/-{2,}/g,"-").replace(/^-+|-+$/g,"")},a=e=>r(e),l=e=>c(e.toLowerCase()).split(/[^\p{L}\p{N}]+/u).filter(Boolean);export{r as a,a as b,l as c};
+//# sourceMappingURL=chunk-QXYBH7YO.js.map

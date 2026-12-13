@@ -1,0 +1,2 @@
+import{d as n}from"./chunk-SXV6DID5.js";import{c as o,d as u}from"./chunk-MZMVIZKL.js";function f(a,e,c,p){let t=n(a,e),r=o({name:e,keys:t,open:p}),d=u({id:e,name:c,store:r});return{store:r,keys:t,start:async()=>{if(t.ring().length>0)return{success:!0,data:void 0};if(!t.canRotate())return t.request();let s=await t.rotate();return s.success?t.request():s},stop:()=>{d(),r.stop(),t.stop()}}}export{f as a};
+//# sourceMappingURL=chunk-LVDXJUHT.js.map

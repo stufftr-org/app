@@ -1,0 +1,2 @@
+var i=n=>{if(/^https?:\/\//i.test(n))return"web";if(n.startsWith("#"))return n.length>1?"#":void 0;let e=n.lastIndexOf(":");return e>0?n.slice(0,e):void 0},o=n=>{let e=new Set(n.filter(t=>t[0]==="k"&&t[1]).map(t=>t[1])),s=[];for(let t of n){if(t[0]!=="i"||!t[1])continue;let r=i(t[1]);!r||e.has(r)||(e.add(r),s.push(["k",r]))}return s.length?[...n,...s]:n};export{o as a};
+//# sourceMappingURL=chunk-YLHW7OCO.js.map

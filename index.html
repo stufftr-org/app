@@ -3,17 +3,17 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content" />
-  <title>Nostr chat</title>
+  <title>stufftr</title>
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <!-- stufftr from this site's root (GitHub Pages, PR previews); elsewhere use
-       https://stufftr-org.github.io/kit/ -->
-  <link rel="stylesheet" href="../../ui.css">
+  <!-- stufftr from a pinned copy of the kit (vendor/stufftr/, scripts/vendorKit.sh), never the
+       kit's live site: a kit release can't break the app -->
+  <link rel="stylesheet" href="vendor/stufftr/ui.css">
   <!-- The theme before anything shows; app.js follows it from then on -->
   <script>
-    const scheme = localStorage.getItem('chat-pwa:scheme') ?? 'system';
+    const scheme = localStorage.getItem('stufftr-app:scheme') ?? 'system';
     const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.classList.toggle('dark', scheme === 'dark' || (scheme === 'system' && systemIsDark));
   </script>

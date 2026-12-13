@@ -1,23 +1,23 @@
 // The app's service worker: stufftr's parts (@stufftr/pwa). It keeps the app for offline;
-// conversations are on the device already. A new version of the page: change 'v5'.
-importScripts('../../pwa-sw.js');
+// conversations are on the device already. A new version of the page: change 'v1'.
+importScripts('vendor/stufftr/pwa-sw.js');
 
-NostrPostPwa.startServiceWorker({
-  app: 'chat-pwa',
-  plan: NostrPostPwa.precachePlan(
+StufftrPwa.startServiceWorker({
+  app: 'stufftr-app',
+  plan: StufftrPwa.precachePlan(
     [
       'index.html',
       'app.js',
       'manifest.webmanifest',
       'icon-192.png',
       'icon-512.png',
-      '../../ui.css',
-      '../../split/chat.js',
-      '../../split/pwa.js',
-      '../../split/sync.js',
+      'vendor/stufftr/ui.css',
+      'vendor/stufftr/split/chat.js',
+      'vendor/stufftr/split/pwa.js',
+      'vendor/stufftr/split/sync.js',
     ],
-    'v5',
-    'chat-pwa'
+    'v1',
+    'stufftr-app'
   ),
   // The sign-in widget, kept for offline too
   sites: ['https://signer.shardsigner.com/'],

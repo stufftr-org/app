@@ -1,6 +1,6 @@
 {
-  "name": "Nostr chat",
-  "short_name": "Chat",
+  "name": "stufftr",
+  "short_name": "stufftr",
   "id": "./",
   "start_url": "./",
   "scope": "./",

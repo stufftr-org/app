@@ -24,9 +24,9 @@ import {
   showNotifications,
   startChatHistory,
   startOfflineCache,
-} from '../../split/chat.js';
-import { registerServiceWorker } from '../../split/pwa.js';
-import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from '../../split/sync.js';
+} from './vendor/stufftr/split/chat.js';
+import { registerServiceWorker } from './vendor/stufftr/split/pwa.js';
+import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from './vendor/stufftr/split/sync.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');
@@ -218,7 +218,7 @@ const setScheme = (scheme) => {
   stopScheme();
   stopScheme = followColorScheme(scheme);
 };
-options.elements.scheme.value = localStorage.getItem('chat-pwa:scheme') ?? 'system';
+options.elements.scheme.value = localStorage.getItem('stufftr-app:scheme') ?? 'system';
 setScheme(options.elements.scheme.value);
 
 const ATTRIBUTES = [
@@ -236,7 +236,7 @@ const showHtml = () => {
 };
 options.addEventListener('change', ({ target }) => {
   if (target.name === 'scheme') {
-    localStorage.setItem('chat-pwa:scheme', target.value);
+    localStorage.setItem('stufftr-app:scheme', target.value);
     setScheme(target.value);
   } else panel.setAttribute(target.name, target.value);
   showHtml();

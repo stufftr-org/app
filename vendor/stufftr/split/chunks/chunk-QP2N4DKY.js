@@ -1,0 +1,2 @@
+var d="expiration",s=[0,300,3600,86400,604800,2419200];function p(e,t){let n=Number(e.tags.find(i=>i[0]===d)?.[1]),o=t?.disappearAfter?e.created_at+t.disappearAfter:void 0,r=[Number.isFinite(n)&&n>0?n:void 0,o].filter(i=>i!==void 0);return r.length>0?Math.min(...r):void 0}var a=(e,t,n)=>(p(e,t)??Number.POSITIVE_INFINITY)<=n,u=(e,t)=>e?[[d,String(t+e)]]:[];export{d as a,s as b,p as c,a as d,u as e};
+//# sourceMappingURL=chunk-QP2N4DKY.js.map

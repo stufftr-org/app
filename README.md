@@ -1,21 +1,20 @@
-# Chat app (PWA example)
+# stufftr app
 
-A plain-HTML installable app (no build) around `<str-chat-panel>` from the CDN's `split/chat.js`.
+The app at **[app.stufftr.org](https://app.stufftr.org)**: chats today, later dashboards (spores, feeds, pinned views) built from the [stufftr kit](https://github.com/stufftr-org/kit).
 
-- **Several accounts**: you sign in with the page's signer (nostr-shard-signer's widget, or an
-  extension). "Another account" (Settings, or the account list) then keeps bunkers beside it, with
-  notifications for all of them while the app is open. The chat list offers notifications once you
-  have a chat (or Settings turns them on).
+It started as a copy of the kit's chat example (`examples/chat-pwa`, history kept), so it begins with what that example does:
+
+- **Several accounts**: sign in with the page's signer (nostr-shard-signer's widget, or an extension); "Another account" keeps bunkers beside it, with notifications for all of them while the app is open.
 - **Private posts** (a Marmot chat's ⋯ menu, experimental): posts only the group's members can read.
-- **Sync** (offered in the chat list, and in Settings): Marmot messages on all your devices, back after signing out and in. A chat's
-  "Message history" (⋯) shares them with people added later. Both use Evolu's test relay, which may
-  delete data: use your own for a real app.
-- **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache of profiles,
-  follow lists and relay lists, with their limits.
-- **Settings** (⚙): the theme, and a playground for the panel's parameters that shows the HTML to
-  copy.
+- **Sync** (chat list and Settings): Marmot messages on all your devices. It uses **Evolu's test relay, which may delete data**: keep important chats on another device too.
+- **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache.
+- **Settings** (⚙): the theme, and the chat panel's parameters.
 
-It loads stufftr from its site's root (`../../`), as GitHub Pages and the PR previews serve it. A
-copy on another site uses `https://stufftr-org.github.io/kit/`.
+## The kit is vendored
+The app loads stufftr from a pinned copy in `vendor/stufftr/` (the CDN's `split/` parts, `pwa-sw.js`, `ui.css`), never from the kit's live site, so a kit release can't break it. `vendor/stufftr/VERSION` names the kit commit.
 
-To run it here: `pnpm preview:pages`, then open `/examples/chat-pwa/`.
+- Update: `scripts/vendorKit.sh <kit commit or tag>` (needs git, Node 22, pnpm), read the kit's changes since the old commit, test, then open a PR.
+- Check: `scripts/vendorKit.sh --check` compares the files with `vendor/stufftr/SHA256SUMS`.
+
+## Run it
+Any static server from the repo root, e.g. `python3 -m http.server 8080`, then open http://localhost:8080/. GitHub Pages serves `main` at app.stufftr.org.

@@ -1,0 +1,2 @@
+import{a as r,e as t}from"./chunk-7QASVQ6V.js";var a={id:"geo",type:"geo",validate:(e,o)=>r(e)?{success:!0,data:void 0}:{success:!1,error:{field:o.id,message:"Location must be a valid geohash string",code:"INVALID_GEOHASH"}},formatValue:e=>{if(typeof e!="string"||e.length===0)return"Unknown location";let{lat:o,lon:i}=t(e);return`\u{1F4CD} ${o.toFixed(5)}, ${i.toFixed(5)}`},serializeValue:e=>typeof e=="string"?e:"",deserializeValue:e=>e};export{a};
+//# sourceMappingURL=chunk-VGOMVBEW.js.map
