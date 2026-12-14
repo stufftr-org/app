@@ -24,9 +24,9 @@ import {
   showNotifications,
   startChatHistory,
   startOfflineCache,
-} from './vendor/stufftr/split/chat.js';
-import { registerServiceWorker } from './vendor/stufftr/split/pwa.js';
-import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from './vendor/stufftr/split/sync.js';
+} from 'https://stufftr.org/kit/split/chat.js';
+import { registerServiceWorker } from 'https://stufftr.org/kit/split/pwa.js';
+import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
 
 const $ = (id) => document.getElementById(id);
 const panel = $('panel');

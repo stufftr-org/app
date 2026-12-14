@@ -1,6 +1,9 @@
 // The app's service worker: stufftr's parts (@stufftr/pwa). It keeps the app for offline;
-// conversations are on the device already. A new version of the page: change 'v1'.
-importScripts('vendor/stufftr/pwa-sw.js');
+// conversations are on the device already. A new version of the page: change 'v2'.
+// The kit comes live from its CDN: listed files and everything under KIT are fetched from the
+// network first, the cache is used only offline, so kit fixes arrive without a new version here.
+const KIT = 'https://stufftr.org/kit/';
+importScripts(`${KIT}pwa-sw.js`);
 
 StufftrPwa.startServiceWorker({
   app: 'stufftr-app',
@@ -11,14 +14,14 @@ StufftrPwa.startServiceWorker({
       'manifest.webmanifest',
       'icon-192.png',
       'icon-512.png',
-      'vendor/stufftr/ui.css',
-      'vendor/stufftr/split/chat.js',
-      'vendor/stufftr/split/pwa.js',
-      'vendor/stufftr/split/sync.js',
+      `${KIT}ui.css`,
+      `${KIT}split/chat.js`,
+      `${KIT}split/pwa.js`,
+      `${KIT}split/sync.js`,
     ],
-    'v1',
+    'v2',
     'stufftr-app'
   ),
-  // The sign-in widget, kept for offline too
-  sites: ['https://signer.shardsigner.com/'],
+  // The kit's split chunks, and the sign-in widget, kept for offline too
+  sites: [KIT, 'https://signer.shardsigner.com/'],
 });
