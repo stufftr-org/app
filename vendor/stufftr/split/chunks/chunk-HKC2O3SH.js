@@ -1,2 +1,0 @@
-var s=class{plugins=new Map;register(e){this.plugins.has(e.id)&&console.warn(`Plugin ${e.id} is already registered. Overwriting.`),this.plugins.set(e.id,e)}get(e){return this.plugins.get(e)}has(e){return this.plugins.has(e)}getAll(){return Array.from(this.plugins.values())}getByType(e){return this.getAll().filter(t=>Array.isArray(t.type)?t.type.includes(e):t.type===e)}unregister(e){return this.plugins.delete(e)}clear(){this.plugins.clear()}},n=new s;var i;function l(r){i=r}var a=async r=>{await i?.(r)};export{n as a,l as b,a as c};
-//# sourceMappingURL=chunk-HKC2O3SH.js.map

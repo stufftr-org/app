@@ -8,9 +8,9 @@
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <!-- stufftr from a pinned copy of the kit (vendor/stufftr/, scripts/vendorKit.sh), never the
-       kit's live site: a kit release can't break the app -->
-  <link rel="stylesheet" href="vendor/stufftr/ui.css">
+  <!-- stufftr from the kit's live CDN (stufftr.org/kit/, rebuilt on every merge to the kit's main):
+       kit fixes reach the app without a release of the app -->
+  <link rel="stylesheet" href="https://stufftr.org/kit/ui.css">
   <!-- The theme before anything shows; app.js follows it from then on -->
   <script>
     const scheme = localStorage.getItem('stufftr-app:scheme') ?? 'system';

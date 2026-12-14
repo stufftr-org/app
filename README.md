@@ -10,11 +10,10 @@ It started as a copy of the kit's chat example (`examples/chat-pwa`, history kep
 - **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache.
 - **Settings** (⚙): the theme, and the chat panel's parameters.
 
-## The kit is vendored
-The app loads stufftr from a pinned copy in `vendor/stufftr/` (the CDN's `split/` parts, `pwa-sw.js`, `ui.css`), never from the kit's live site, so a kit release can't break it. `vendor/stufftr/VERSION` names the kit commit.
+## The kit comes from its live CDN
+The app loads stufftr from the kit's CDN at `https://stufftr.org/kit/` (the `split/` parts, `pwa-sw.js`, `ui.css`), which the kit rebuilds on every merge to its `main`. A kit fix reaches the app without a change here; a kit bug reaches it just as fast. The service worker fetches these files from the network first and uses its cache only offline.
 
-- Update: `scripts/vendorKit.sh <kit commit or tag>` (needs git, Node 22, pnpm), read the kit's changes since the old commit, test, then open a PR.
-- Check: `scripts/vendorKit.sh --check` compares the files with `vendor/stufftr/SHA256SUMS`.
+When the app has more users, it can pin a kit version again (a versioned CDN path, stufftr-org/kit#642).
 
 ## Run it
 Any static server from the repo root, e.g. `python3 -m http.server 8080`, then open http://localhost:8080/. GitHub Pages serves `main` at app.stufftr.org.
