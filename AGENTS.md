@@ -9,3 +9,4 @@ Guidance for AI coding agents (and humans) working in this repo. Claude Code rea
 - **Users' data lives in their browser at app.stufftr.org:** storage names start with `stufftr-app` (app settings) or the kit's `stufftr` names; don't rename them without moving the old data.
 - **Branches and PRs:** work on a branch and open a PR; the user validates on the PR and merges. Never push to `main`.
 - Issues are the list of open work; a bug reported in chat gets an issue before the fix.
+- **Landing page:** https://stufftr.org (repo `stufftr-org/stufftr-org.github.io`) says what this app does. When that changes (e.g. it opens pages and other manifests), open a PR there too and link it from yours.
