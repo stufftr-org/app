@@ -1,6 +1,6 @@
 // The app (plain JavaScript, stufftr's split modules from the kit's CDN): one menu (<str-app-nav>)
-// for the chats and the user's pages, and beside it what is open: a chat (<str-chat>) or a page
-// (pageView.js). This file wires them, with several accounts, notifications and the settings.
+// for the chats and the user's manifests, and beside it what is open: a chat (<str-chat>) or a manifest
+// (manifestView.js). This file wires them, with several accounts, notifications and the settings.
 import {
   accountChat,
   allowNotifications,
@@ -28,8 +28,8 @@ import {
 } from 'https://stufftr.org/kit/split/chat.js';
 import { registerServiceWorker } from 'https://stufftr.org/kit/split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
-import { createPages, PAGES_SYNC_PART, readManifest } from './pages.js';
-import { createPageView, loadKit } from './pageView.js';
+import { createManifests, MANIFESTS_SYNC_PART, readManifest } from './manifests.js';
+import { createManifestView, loadKit } from './manifestView.js';
 import { readRoute, routeHash } from './route.js';
 import { createSignOut } from './signOut.js';
 
@@ -44,7 +44,7 @@ switcher.messages = { add: 'Another account' };
 const openRows = () => spaceRows(['wss://free.evoluhq.com']);
 const sync = startEvolustrSync({
   gateways: ['nsite.lol'],
-  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart(), pages: PAGES_SYNC_PART },
+  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart(), manifests: MANIFESTS_SYNC_PART },
 });
 $('sync').sync = sync;
 // Turning it on or unlocking asks the signer, whose questions a dialog would cover
@@ -127,7 +127,7 @@ async function update() {
   if (active && accounts.ready(active.pubkey)) void chatView.chat?.unlock();
   await fetchProfiles(accounts.list().map((a) => a.pubkey));
   await showAccounts();
-  await showPages();
+  await showManifests();
 }
 
 async function openConversation(pubkey, id) {
@@ -146,16 +146,16 @@ function showChatsOf(chat) {
   nav.entryProps = { 'str-chat-list': { chat, ...chatOptions } };
 }
 
-// Pages: the user's own, and one that is only open (from a link, or JSON)
-const pages = createPages(sync.settings, () => accounts.active()?.pubkey);
+// Manifests (the menu calls them pages): the user's own, and one that is only open (from a link, or JSON)
+const manifests = createManifests(sync.settings, () => accounts.active()?.pubkey);
 let saved = [];
-let opened; // `{ id, src }` or `{ id, manifest }`, with its name; not in "My pages"
+let opened; // `{ id, src }` or `{ id, manifest }`, with its name; not in "My manifests"
 let openedCount = 0;
 // Each has an id of its own: the menu keeps what it read of a page by its id
 const openedAs = (page) => ({ ...page, id: `opened-${++openedCount}` });
 const isOpened = (id) => id.startsWith('opened-');
 const realSections = new Map(); // by the page's id in the menu
-const pageView = createPageView({
+const manifestView = createManifestView({
   sections: (page, list) => {
     realSections.set(menuId(page), list);
     drawMenu();
@@ -165,7 +165,7 @@ const pageView = createPageView({
 const menuId = (page) =>
   saved.find((p) => (page.src ? p.src === page.src : p.manifest === page.manifest))?.id ?? page.id;
 const CHATS = { id: 'chats', label: 'Chats', icon: '💬', entries: ['str-chat-list'] };
-const REMOVE = { id: 'remove', label: 'Remove from my pages' };
+const REMOVE = { id: 'remove', label: 'Remove from my manifests' };
 const CLOSE = { id: 'close', label: 'Close' };
 
 function drawMenu() {
@@ -173,7 +173,7 @@ function drawMenu() {
     id,
     ...(src ? { src } : { manifest }),
     // Until a page from a link has loaded
-    label: name || 'Page',
+    label: name || 'Manifest',
     icon: isOpened(id) ? '📄' : '🗂️',
     actions: [action],
     sections: realSections.get(id),
@@ -185,10 +185,10 @@ function drawMenu() {
   ];
 }
 
-async function showPages() {
+async function showManifests() {
   const before = new Map(saved.map((page) => [page.id, page]));
   // The same objects while they are the same pages: an open one isn't drawn again
-  saved = (await pages.list()).map((page) => {
+  saved = (await manifests.list()).map((page) => {
     const known = before.get(page.id);
     return known && known.src === page.src && known.at === page.at ? known : page;
   });
@@ -207,7 +207,7 @@ const isChatShown = () => !!now?.chat;
 const pageOf = ({ src, my, page }) => {
   if (page) return opened?.id === page ? opened : undefined;
   if (my) return saved.find((p) => p.id === my);
-  // An naddr of the same page is another text: a saved one is found by what it was saved with
+  // An naddr of the same manifest is another text: a saved one is found by what it was saved with
   return saved.find((p) => p.src === src) ?? (opened?.src === src ? opened : undefined);
 };
 
@@ -220,7 +220,7 @@ function open(route, { push = true } = {}) {
       page = opened;
       drawMenu();
     }
-    // Not this account's, or its sync hasn't brought it yet (showPages opens it then)
+    // Not this account's, or its sync hasn't brought it yet (showManifests opens it then)
     if (!page) {
       open(undefined, { push: false });
       return;
@@ -233,11 +233,10 @@ function open(route, { push = true } = {}) {
   chatView.hidden = !!page;
   if (page) {
     const id = menuId(page);
-    if (!wasPage) pageView.back();
-    void pageView.open(Object.assign(page, { saved: !isOpened(id) }), route.section);
+    void manifestView.open(Object.assign(page, { saved: !isOpened(id) }), route.section);
     nav.selected = { page: id, ...(route.section ? { section: route.section } : {}) };
   } else {
-    if (wasPage) pageView.leave();
+    if (wasPage) manifestView.leave();
     chatView.conversation = route?.chat;
     chatView.thread = route?.thread;
     nav.selected = route && {
@@ -270,10 +269,10 @@ nav.addEventListener('str-menu-open', ({ detail }) => {
 nav.addEventListener('str-menu-action', async ({ detail: { page, action } }) => {
   const isOpen = nav.selected?.page === page;
   if (action === 'close') opened = undefined;
-  if (action === 'remove') await pages.remove(page);
+  if (action === 'remove') await manifests.remove(page);
   realSections.delete(page);
   if (isOpen) open(undefined);
-  await showPages();
+  await showManifests();
 });
 
 // Pins and folded entries stay on this device
@@ -318,7 +317,7 @@ for (const back of document.querySelectorAll('.back')) {
   back.addEventListener('click', () => open(undefined));
 }
 
-// Opening a page: a link, pasted JSON, or a file chosen or dropped
+// Opening a manifest: a link, pasted JSON, or a file chosen or dropped
 const openError = (text) => {
   $('open-error').textContent = text;
   $('open-error').hidden = !text;
@@ -327,7 +326,7 @@ const openError = (text) => {
 const addressIn = (text) => {
   const trimmed = text.trim();
   if (/^(naddr1[02-9ac-hj-np-z]+|30078:[0-9a-f]{64}:\S+)$/.test(trimmed)) return trimmed;
-  const at = trimmed.indexOf('#/page/');
+  const at = trimmed.indexOf('#/manifest/');
   return at >= 0 && !/\s/.test(trimmed) ? readRoute(trimmed.slice(at))?.src : undefined;
 };
 async function openText(text) {
@@ -363,24 +362,24 @@ $('open-file').addEventListener('change', async ({ target }) => {
   if (file) await openText(await file.text());
 });
 // Dropped anywhere but on the chat, where a file is something to send
-const dropsPage = (event) =>
+const dropsManifest = (event) =>
   event.dataTransfer?.types.includes('Files') && !event.composedPath().includes(chatView);
 addEventListener('dragover', (event) => {
-  if (dropsPage(event)) event.preventDefault();
+  if (dropsManifest(event)) event.preventDefault();
 });
 addEventListener('drop', async (event) => {
-  if (!dropsPage(event) || event.defaultPrevented) return;
+  if (!dropsManifest(event) || event.defaultPrevented) return;
   event.preventDefault();
   const [file] = event.dataTransfer.files;
   if (file) await openText(await file.text());
 });
 $('add-page').addEventListener('click', async () => {
-  const { page } = pageView;
+  const { page } = manifestView;
   if (!page) return;
   const { section } = now ?? {};
   try {
-    const id = await pages.add(page);
-    await showPages();
+    const id = await manifests.add(page);
+    await showManifests();
     const added = saved.find((p) => p.id === id);
     // The page as it is drawn, with what is typed in it
     if (added && page.manifest) added.manifest = page.manifest;
@@ -401,7 +400,7 @@ document.addEventListener('click', (event) => {
   event.preventDefault();
   open(route);
 });
-pages.subscribe(() => void showPages());
+manifests.subscribe(() => void showManifests());
 drawMenu();
 open(readRoute(location.hash), { push: false });
 

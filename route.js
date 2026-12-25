@@ -1,7 +1,7 @@
 // What is open, in the page's address: a reload or a link opens it again, Back goes back.
 //   #chat=<id>&thread=<id>     a chat (as before)
-//   #/page/<address>/<section>  a published page: 30078:<pubkey>:<d> or naddr1…
-//   #/my/<id>/<section>         a page saved from JSON, on this account's devices only
+//   #/manifest/<address>/<section>  a published manifest: 30078:<pubkey>:<d> or naddr1…
+//   #/my/<id>/<section>         a manifest saved from JSON, on this account's devices only
 
 const decode = (text) => {
   try {
@@ -22,7 +22,7 @@ export function readRoute(hash) {
   const [, kind, id, section] = hash.split('/');
   if (!id || !hash.startsWith('#/')) return undefined;
   const at = { ...(section ? { section: decode(section) } : {}) };
-  if (kind === 'page') return { src: decode(id), ...at };
+  if (kind === 'manifest') return { src: decode(id), ...at };
   return kind === 'my' ? { my: decode(id), ...at } : undefined;
 }
 
@@ -31,6 +31,6 @@ export function routeHash({ chat, thread, src, my, section } = {}) {
   if (chat && !chat.includes('#')) {
     return `#chat=${encodeURIComponent(chat)}${thread ? `&thread=${encodeURIComponent(thread)}` : ''}`;
   }
-  if (src) return path('page', src, section);
+  if (src) return path('manifest', src, section);
   return my ? path('my', my, section) : '';
 }

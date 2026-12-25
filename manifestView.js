@@ -1,6 +1,5 @@
-// The view of an open page: <str-dashboard> for a page, <str-post> for a post type's form. Its code
-// loads with the first page. A page that isn't published is a stranger's until proven otherwise: a
-// line says where it is from, test mode is on, and nothing typed in it is kept.
+// The view of an open manifest: <str-dashboard> for one with sections, <str-post> for a post type.
+// Its code loads with the first one.
 
 const KIT = 'https://stufftr.org/kit/split/';
 let loading;
@@ -18,22 +17,10 @@ export const loadKit = () => {
 const $ = (id) => document.getElementById(id);
 
 /** `sections(page, list)`: the open page's real sections; `named(page)`: its name is known */
-export function createPageView({ sections, named }) {
+export function createManifestView({ sections, named }) {
   let shown; // the page as it was opened
   let element;
   let opens = 0;
-  let isTesting = true;
-
-  const setTesting = async (on) => {
-    // Off without loading the kit's part for nothing
-    if (!on && !loading) return;
-    (await loadKit()).setDryRun(on);
-  };
-  $('test-mode').addEventListener('change', ({ target }) => {
-    isTesting = target.checked;
-    $('not-published').hidden = isTesting || !shown?.manifest;
-    void setTesting(isTesting);
-  });
 
   const say = (text) => {
     $('page-message').textContent = text;
@@ -55,10 +42,6 @@ export function createPageView({ sections, named }) {
       element = undefined;
       $('page-content').replaceChildren();
       const isFile = !!page.manifest;
-      $('page-from').hidden = !isFile;
-      $('not-published').hidden = true;
-      isTesting = isFile;
-      $('test-mode').checked = isTesting;
       say('Loading…');
       try {
         const kit = await loadKit();
@@ -67,7 +50,6 @@ export function createPageView({ sections, named }) {
           ? await kit.loadForRender(envelope, { resolve: (ref) => kit.fetchManifestAt(ref) })
           : undefined;
         if (own !== opens) return;
-        await setTesting(isTesting);
         const isForm = !!envelope?.body && kit.isPostType(envelope);
         element = document.createElement(isForm ? 'str-post' : 'str-dashboard');
         // A page that isn't found says so itself, and asks about the relays its link names
@@ -97,17 +79,14 @@ export function createPageView({ sections, named }) {
         say('');
         $('page-content').replaceChildren(element);
       } catch {
-        if (own === opens) say('The page couldn’t load. Check your connection and open it again.');
+        if (own === opens) say('The manifest couldn’t load. Check your connection and open it again.');
         shown = undefined;
       }
     },
     /** Something else is open: what is typed in the page stays until another page opens */
     leave: () => {
       opens += 1;
-      void setTesting(false);
     },
-    /** Shown again as it was */
-    back: () => void setTesting(isTesting),
     get page() {
       return shown;
     },

@@ -1,10 +1,10 @@
 # stufftr app
 
-The app at **[app.stufftr.org](https://app.stufftr.org)**: your chats and your pages in one menu, built from the [stufftr kit](https://github.com/stufftr-org/kit).
+The app at **[app.stufftr.org](https://app.stufftr.org)**: your chats and your manifests in one menu, built from the [stufftr kit](https://github.com/stufftr-org/kit).
 
-- **One menu** (`<str-app-nav>`): the chats, and your pages with their sections, read from their manifests. Any of them can be pinned.
-- **Pages**: ＋ opens a page or a form by its link (`naddr1…`, `https://app.stufftr.org/#/page/<address>`), from pasted JSON or from a file; a `.json` file can also be dropped on the app. "Add to my pages" keeps it: on this device, or with sync on all your devices, in your private space.
-  A page from JSON isn't published, so a line above it says so, test mode is on until you turn it off, and nothing typed in it is kept.
+- **One menu** (`<str-app-nav>`): the chats, and your manifests with their sections. Any of them can be pinned.
+- **Manifests**: ＋ opens one by its link (`naddr1…`, `https://app.stufftr.org/#/manifest/<address>`), from pasted JSON or from a file; a `.json` file can also be dropped on the app. "Add to my manifests" keeps it: on this device, or with sync on all your devices, in your private space.
+  What is typed in a manifest opened from JSON isn't kept after a reload: values are kept by the manifest's address, or its id, and two files can have the same id.
 - **Several accounts**: sign in with the page's signer (nostr-shard-signer's widget, or an extension); "Another account" keeps bunkers beside it, with notifications for all of them while the app is open.
 - **Private posts** (a Marmot chat's ⋯ menu, experimental): posts only the group's members can read.
 - **Sync** (chat list and Settings): Marmot messages on all your devices. Sync passes data between devices, it isn't cloud storage: each device keeps its own copy, and the relay (Evolu's test relay today) may delete what it holds. When you sign out, you choose whether the chats stay in the browser.
@@ -20,4 +20,4 @@ When the app has more users, it can pin a kit version again (a versioned CDN pat
 Any static server from the repo root, e.g. `python3 -m http.server 8080`, then open http://localhost:8080/. GitHub Pages serves `main` at app.stufftr.org.
 
 ## The code
-`app.js` wires the menu, the accounts and what is open; `pages.js` is "My pages", `pageView.js` the view of an open page, `route.js` the address, `signOut.js` the question after signing out.
+`app.js` wires the menu, the accounts and what is open; `manifests.js` is "My manifests", `manifestView.js` the view of an open one, `route.js` the address, `signOut.js` the question after signing out.

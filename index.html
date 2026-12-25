@@ -35,8 +35,6 @@
     #page[hidden] { display: none; }
     #page-bar { display: flex; align-items: center; gap: var(--str-space-2); padding: var(--str-space-2) var(--str-space-3); }
     #page-name { flex: 1; min-width: 0; margin: 0; font-size: var(--str-text-lg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #page-from { margin: 0 var(--str-space-3) var(--str-space-2); }
-    #page-from p { margin: 0; }
     #page-content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--str-space-3) var(--str-space-3); }
     .back { display: none; }
     /* The signer's widget: signed in, it's the account's picture at the top left (its requests open
@@ -69,7 +67,7 @@
     <str-app-nav id="nav">
       <span id="signer-place" slot="start"></span>
       <str-account-switcher id="accounts" slot="start" hidden></str-account-switcher>
-      <button id="open-open" slot="end" type="button" class="str-icon-button" aria-label="Open a page" title="Open a page">＋</button>
+      <button id="open-open" slot="end" type="button" class="str-icon-button" aria-label="Open a manifest" title="Open a manifest">＋</button>
       <button id="open-settings" slot="end" type="button" class="str-icon-button" aria-label="Settings" title="Settings">⚙</button>
     </str-app-nav>
     <str-chat id="chat" plugins="markdown,media,links,profile,geo">
@@ -79,30 +77,25 @@
       <div id="page-bar">
         <button type="button" class="str-icon-button back" aria-label="Back" title="Back">←</button>
         <h2 id="page-name"></h2>
-        <button id="add-page" type="button" class="str-button str-tonal str-small">Add to my pages</button>
-      </div>
-      <div id="page-from" class="str-message str-info">
-        <p>Opened from JSON. It isn't published and isn't part of this app: whoever made it decides what it shows. What you type in it isn't kept.</p>
-        <label class="str-checkbox"><input id="test-mode" type="checkbox" checked /> Test mode: nothing you publish here is sent. Photos and files are uploaded all the same.</label>
-        <p id="not-published" hidden>Posts you publish now are real. Other apps can't find this form, so they may not show them well.</p>
+        <button id="add-page" type="button" class="str-button str-tonal str-small">Add to my manifests</button>
       </div>
       <p id="page-message" class="str-hint" role="status" style="padding: 0 var(--str-space-3)" hidden></p>
       <div id="page-content"></div>
     </section>
   </main>
 
-  <str-dialog id="open-page" heading="Open a page">
+  <str-dialog id="open-page" heading="Open a manifest">
     <form id="open-form">
       <label class="str-field">
-        <span class="str-label">A link to a page, or the JSON of a page or form</span>
-        <textarea class="str-input" name="text" rows="7" placeholder="naddr1…, https://app.stufftr.org/#/page/… or { … }" required></textarea>
+        <span class="str-label">A link to a manifest, or its JSON</span>
+        <textarea class="str-input" name="text" rows="7" placeholder="naddr1…, https://app.stufftr.org/#/manifest/… or { … }" required></textarea>
       </label>
       <p id="open-error" class="str-message str-error" role="alert" hidden></p>
       <div class="str-dialog-actions">
         <label class="str-button str-tonal">Choose a file<input id="open-file" type="file" accept=".json,application/json" hidden /></label>
         <button type="submit" class="str-button str-filled">Open</button>
       </div>
-      <p class="str-hint">You can also drop a .json file on the app. It opens only here, until you add it to your pages.</p>
+      <p class="str-hint">You can also drop a .json file on the app. It opens only here, until you add it to your manifests.</p>
     </form>
   </str-dialog>
 

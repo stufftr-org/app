@@ -11,8 +11,8 @@ StufftrPwa.startServiceWorker({
     [
       'index.html',
       'app.js',
-      'pages.js',
-      'pageView.js',
+      'manifests.js',
+      'manifestView.js',
       'route.js',
       'signOut.js',
       'manifest.webmanifest',
