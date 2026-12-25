@@ -2,12 +2,7 @@
 
 Guidance for AI coding agents (and humans) working in this repo. Claude Code reads it through CLAUDE.md.
 
-**The kit and a manifest first**, before any code (the kit's `AGENTS.md` has the whole rule):
-
-- **Warn the user before you write code for something the [kit](https://github.com/stufftr-org/kit) or a manifest does, or is planned to do.** Look first at the kit's components, packages and open issues. Say what you would write, what exists or is planned for it, and how to do it with that, also when that way is more work. Start only after the user has chosen.
-- Something the kit can't do yet is a missing component there: an issue in the kit, not code here.
-- Some things do need code (e.g. a poster creator): the user decides that.
-- Code by design: the PWA and the signer.
+**Reuse before you write:** the first section of the [kit's AGENTS.md](https://github.com/stufftr-org/kit/blob/main/AGENTS.md) holds here too, for code, manifests and text. Read it before you write anything: search first, use what is there, and ask the user before you write something new. What the kit can't do yet is an issue in the kit, not code here.
 
 - **This is a product built on the kit,** not part of it. Generic logic or UI that other apps would need goes to the kit ([stufftr-org/kit](https://github.com/stufftr-org/kit)) as an issue there, not into this app. The kit's rules apply to code here too where they fit: its `AGENTS.md` (names with `str-`, tokens only, messages objects for text, no classes holding state) and its ADRs.
 - **The kit comes live from `https://stufftr.org/kit/`** (rebuilt on every merge to the kit's `main`): don't copy kit files into this repo. A kit bug seen here is fixed in the kit.
