@@ -19,7 +19,7 @@ StufftrPwa.startServiceWorker({
       `${KIT}split/pwa.js`,
       `${KIT}split/sync.js`,
     ],
-    'v2',
+    'v3',
     'stufftr-app'
   ),
   // The kit's split chunks, and the sign-in widget, kept for offline too
