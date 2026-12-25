@@ -43,28 +43,18 @@ export function createManifests(settings, pubkey) {
   };
 }
 
-/** What is wrong, and where, e.g. "'metadata.name' is missing" */
-function problemOf({ code, path, keyword, limit, detail }) {
-  const name = path?.slice(1).replaceAll('/', '.');
-  const at = name ? `'${name}'` : 'the manifest';
-  if (code === 'format') return "'body' is missing, or isn't a list";
-  if (code === 'body-format') return "the format in 'body' isn't supported, or is another version";
-  if (code === 'too-large' || code === 'too-deep') return `${at} is too big (limit: ${detail ?? limit})`;
-  if (code !== 'schema') return `${at}: ${code}${detail ? ` (${detail})` : ''}`;
-  if (keyword === 'required') return `${[limit].flat().map((key) => `'${key}'`).join(', ')} missing in ${at}`;
-  return `${at} doesn't match ${keyword}: ${JSON.stringify(limit)}`;
-}
-
 /** Text as a manifest to open: `{ manifest, name }`; throws an Error to show */
-export async function readManifest(text, { findJsonObject, loadForRender, fetchManifestAt }) {
+export async function readManifest(text, kit) {
+  const { findJsonObject, loadForRender, fetchManifestAt } = kit;
   if (text.length > MAX_BYTES) throw new Error('Too big: a manifest can have up to 1 MB.');
   const found = findJsonObject(text);
   if (!found.success) throw new Error('Wrong format: not valid JSON.');
   const loaded = await loadForRender(found.data, { resolve: (ref) => fetchManifestAt(ref) });
   if (!loaded.spec) {
     const fatal = loaded.issues.filter((issue) => issue.severity === 'fatal');
-    const why = fatal.slice(0, 3).map(problemOf).join('; ');
-    throw new Error(why ? `Wrong format: ${why}.` : 'Wrong format.');
+    const said = ({ path, ...issue }) =>
+      `${path ? `${path}: ` : ''}${kit.DEFAULT_MANIFEST_MESSAGES.issue({ path, ...issue })}`;
+    throw new Error(['Wrong format.', ...fatal.slice(0, 3).map(said)].join(' '));
   }
   return { manifest: found.data, name: loaded.merged?.metadata?.name ?? '' };
 }

@@ -1,5 +1,6 @@
 // The view of an open manifest: <str-dashboard> for one with sections, <str-post> for a post type.
 // Its code loads with the first one.
+import { PREFIX } from './manifests.js';
 
 const KIT = 'https://stufftr.org/kit/split/';
 let loading;
@@ -21,6 +22,14 @@ export function createManifestView({ sections, named }) {
   let shown; // the page as it was opened
   let element;
   let opens = 0;
+  let nowhere = {}; // the values of the open one, each kept only until a reload
+
+  // Two files may have the same id, under which values are kept: one could read the other's. A saved
+  // one keeps them under its own name, one that is only open keeps none
+  const keeping = ({ manifest, saved, id }) => ({
+    keepAs: manifest && saved ? `${PREFIX}${id}` : '',
+    persist: manifest && !saved ? nowhere : undefined,
+  });
 
   const say = (text) => {
     $('page-message').textContent = text;
@@ -28,14 +37,14 @@ export function createManifestView({ sections, named }) {
   };
 
   return {
-    /** `page`: `{ src }` or `{ manifest }`, `name`, `saved`; `section`: only that one */
+    /** `page`: `{ src }` or `{ manifest }`, `id`, `name`, `saved`; `section`: only that one */
     open: async (page, section) => {
       const isSame = shown && shown.src === page.src && shown.manifest === page.manifest;
       const own = ++opens;
       $('add-page').hidden = !!page.saved;
       $('page-name').textContent = page.name ?? '';
       if (isSame && element) {
-        element.section = section ?? [];
+        Object.assign(element, keeping(page), { section: section ?? [] });
         return;
       }
       shown = page;
@@ -58,14 +67,14 @@ export function createManifestView({ sections, named }) {
           : isForm
             ? { postType: page.src }
             : { src: page.src };
-        // Two files may have the same id, under which values are kept: one could read the other's
-        const nowhere = Object.keys(loaded?.persist ?? {}).map((pointer) => [pointer, null]);
+        const pointers = Object.keys(loaded?.persist ?? {});
+        nowhere = Object.fromEntries(pointers.map((pointer) => [pointer, null]));
         Object.assign(
           element,
           source,
           isForm
             ? { mode: 'compose' }
-            : { anchors: false, section: section ?? [], persist: Object.fromEntries(nowhere) }
+            : { anchors: false, section: section ?? [], ...keeping(page) }
         );
         element.addEventListener('str-sections', (e) => {
           // With only one of them open it tells of that one
