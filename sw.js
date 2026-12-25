@@ -1,5 +1,5 @@
 // The app's service worker: stufftr's parts (@stufftr/pwa). It keeps the app for offline;
-// conversations are on the device already. A new version of the page: change 'v2'.
+// conversations are on the device already. A new version of the page: change 'v3'.
 // The kit comes live from its CDN: listed files and everything under KIT are fetched from the
 // network first, the cache is used only offline, so kit fixes arrive without a new version here.
 const KIT = 'https://stufftr.org/kit/';

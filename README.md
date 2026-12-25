@@ -6,7 +6,7 @@ It started as a copy of the kit's chat example (`examples/chat-pwa`, history kep
 
 - **Several accounts**: sign in with the page's signer (nostr-shard-signer's widget, or an extension); "Another account" keeps bunkers beside it, with notifications for all of them while the app is open.
 - **Private posts** (a Marmot chat's ⋯ menu, experimental): posts only the group's members can read.
-- **Sync** (chat list and Settings): Marmot messages on all your devices. It uses **Evolu's test relay, which may delete data**: keep important chats on another device too.
+- **Sync** (chat list and Settings): Marmot messages on all your devices. Sync passes data between devices, it isn't cloud storage: each device keeps its own copy, and the relay (Evolu's test relay today) may delete what it holds. Signing out with sync on removes the chats from the browser, so do it only when another device has them.
 - **On this device** (a chat's ⋯ menu): the space chats take, and the offline cache.
 - **Settings** (⚙): the theme, and the chat panel's parameters.
 
