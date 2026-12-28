@@ -15,6 +15,7 @@ StufftrPwa.startServiceWorker({
       'settings.json',
       'signOut.js',
       'manifest.webmanifest',
+      'favicon.svg',
       'stufftr-192.png',
       'stufftr-512.png',
       `${KIT}ui.css`,
