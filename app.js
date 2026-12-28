@@ -124,7 +124,7 @@ async function update() {
   stops = [
     ...all.map((chat) => chat.subscribe(() => void showAccounts())),
     showNotifications(all, {
-      icon: 'icon-192.png',
+      icon: 'stufftr-192.png',
       isShown: (n) =>
         n.pubkey === accounts.active()?.pubkey && n.conversation.id === openIn('chat'),
       onClick: ({ pubkey, conversation }) => openConversation(pubkey, conversation.id),
