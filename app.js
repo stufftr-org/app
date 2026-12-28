@@ -26,6 +26,7 @@ import {
   startOfflineCache,
 } from 'https://stufftr.org/kit/split/chat.js';
 import {
+  manifestLink,
   readManifestLink,
   registerAddressKeeper,
   registerManifestAt,
@@ -167,6 +168,22 @@ $('keep-linked').addEventListener('click', async () => {
   const address = await saveManifestDraft(manifest);
   if (address) open({ manifest: address });
   else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
+});
+
+// A manifest's file dropped anywhere opens as such a link does; what takes files itself (a chat, a
+// form) got them first
+addEventListener('dragover', (event) => {
+  if (event.dataTransfer?.types.includes('Files')) event.preventDefault();
+});
+addEventListener('drop', async (event) => {
+  const [file] = event.dataTransfer?.files ?? [];
+  if (!file || event.defaultPrevented) return;
+  event.preventDefault();
+  try {
+    location.href = await manifestLink(location.href, JSON.parse(await file.text()));
+  } catch (error) {
+    alert(`Wrong format: ${file.name} isn't JSON (${error.message}).`);
+  }
 });
 
 // The app and its settings, once what the address names is known
