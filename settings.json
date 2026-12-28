@@ -14,19 +14,23 @@
         "root": "settings",
         "state": { "theme": {} },
         "elements": {
-          "settings": { "type": "StrTabs", "props": {}, "children": ["device", "look"] },
-          "device": {
-            "type": "StrSection",
-            "props": { "label": "Sync and this device" },
-            "children": ["local"]
+          "settings": { "type": "StrTabs", "props": {}, "children": ["sync", "relays", "device", "look"] },
+          "sync": { "type": "StrSection", "props": { "label": "Sync" }, "children": ["syncParts"] },
+          "syncParts": { "type": "StrPostLocal", "props": { "parts": ["sync"] }, "children": [] },
+          "relays": { "type": "StrSection", "props": { "label": "Nostr relays" }, "children": ["relayParts"] },
+          "relayParts": { "type": "StrPostLocal", "props": { "parts": ["relays"] }, "children": [] },
+          "device": { "type": "StrSection", "props": { "label": "This device" }, "children": ["deviceParts"] },
+          "deviceParts": {
+            "type": "StrPostLocal",
+            "props": { "parts": ["outbox", "storage", "kept"] },
+            "children": []
           },
           "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
           "theme": {
             "type": "StrThemeEditor",
             "props": { "mode": "compact", "apply": "page", "theme": { "$bindState": "/theme" } },
             "children": []
-          },
-          "local": { "type": "StrPostLocal", "props": {}, "children": [] }
+          }
         }
       }
     }
