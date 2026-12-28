@@ -30,6 +30,7 @@ import {
 import {
   manifestLink,
   readManifestLink,
+  registerManifestOpener,
   registerAddressKeeper,
   registerManifestAt,
   saveManifestDraft,
@@ -174,6 +175,11 @@ $('keep-linked').addEventListener('click', async () => {
   const address = await saveManifestDraft(manifest);
   if (address) open({ manifest: address });
   else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
+});
+
+// "Open" on a manifest somebody sent in a chat: as such a link does
+registerManifestOpener(async (what) => {
+  location.href = await manifestLink(location.href, what.manifest ?? what.address);
 });
 
 // A manifest's file dropped anywhere opens as such a link does; what takes files itself (a chat, a
