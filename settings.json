@@ -1,0 +1,32 @@
+{
+  "$schema": "stufftr:manifest@0.1.0",
+  "id": "stufftr-app-settings",
+  "version": "1.0.0",
+  "metadata": {
+    "name": "Settings",
+    "description": "The settings of app.stufftr.org: the theme, and what is kept on this device"
+  },
+  "persist": { "/theme": "private" },
+  "body": [
+    {
+      "format": "json-render@0.24",
+      "spec": {
+        "root": "settings",
+        "state": { "theme": {} },
+        "elements": {
+          "settings": {
+            "type": "StrGrid",
+            "props": { "columns": 1 },
+            "children": ["theme", "local"]
+          },
+          "theme": {
+            "type": "StrThemeEditor",
+            "props": { "mode": "compact", "apply": "page", "theme": { "$bindState": "/theme" } },
+            "children": []
+          },
+          "local": { "type": "StrPostLocal", "props": {}, "children": [] }
+        }
+      }
+    }
+  ]
+}
