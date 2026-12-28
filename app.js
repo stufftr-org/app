@@ -35,7 +35,7 @@ import {
   registerManifestAt,
   saveManifestDraft,
 } from 'https://stufftr.org/kit/split/dashboard.js';
-import 'https://stufftr.org/kit/split/base.js';
+import { shareIntoPost } from 'https://stufftr.org/kit/split/base.js';
 import 'https://stufftr.org/kit/split/plugins.js';
 import 'https://stufftr.org/kit/split/dashboard-editor.js';
 import {
@@ -286,7 +286,7 @@ notify.addEventListener('click', async () => {
 $('open-settings').addEventListener('click', () => $('settings').showModal());
 
 // Something shared from another app (manifest.webmanifest, share_target) becomes the chosen chat's
-// draft: nothing is sent by it. It may come before the accounts are back
+// draft, or a post to write: nothing is sent by it. It may come before the accounts are back
 const chatReady = () =>
   new Promise((resolve) => {
     const look = () => {
@@ -296,16 +296,24 @@ const chatReady = () =>
     };
     look();
   });
+const received = (shared) => ({
+  text: sharedText(shared),
+  files: shared.files.map(({ blob, name, type }) => new File([blob], name, { type })),
+});
 registerShareAction({
   id: 'chat',
   label: 'Send in a chat',
   run: async (shared) => {
-    const files = shared.files.map(({ blob, name, type }) => new File([blob], name, { type }));
-    const id = await shareIntoChat(await chatReady(), { text: sharedText(shared), files });
+    const id = await shareIntoChat(await chatReady(), received(shared));
     if (id) open({ chat: id });
   },
 });
-// Asks what to do with it once there are several actions; it takes shares from here on
+registerShareAction({
+  id: 'post',
+  label: 'Write a post',
+  run: (shared) => shareIntoPost(received(shared)),
+});
+// Asks what to do with it; it takes shares from here on
 document.body.append(document.createElement('str-share-chooser'));
 
 registerServiceWorker('sw.js');
