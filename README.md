@@ -7,7 +7,8 @@ The app is itself a manifest: [app.json](app.json) is the menu with an open chat
 
 - **Several accounts**: sign in with the page's signer (nostr-shard-signer's widget, or an extension); "Another account" keeps bunkers beside it, with notifications for all of them while the app is open.
 - **Links with a manifest in them** (`#manifest=…`, e.g. [from an AI](https://stufftr.org/kit/docs/guide/with-ai)): shown without publishing or saving anything; "Save draft" keeps one.
-- **Sync** (Settings): messages, drafts, the menu and the theme on all your devices. Sync passes data between devices, it isn't cloud storage: each device keeps its own copy, and the relay (Evolu's test relay today) may delete what it holds. Signing out with sync on can remove the chats from the browser, so do it only when another device has them.
+- **Sync** (Settings): messages, drafts, chat names, the menu and the theme on all your devices. Sync passes data between devices, it isn't cloud storage: each device keeps its own copy, and the relay (Evolu's test relay today) may delete what it holds. Signing out with sync on can remove the chats from the browser, so do it only when another device has them.
+- **Shares from other apps** (Android, once installed): text and photos wait in the chat you choose, nothing is sent before you press Send.
 - **Installing it, offline use and notifications.**
 
 ## The kit comes from its live CDN

@@ -14,11 +14,13 @@
         "root": "settings",
         "state": { "theme": {} },
         "elements": {
-          "settings": {
-            "type": "StrGrid",
-            "props": { "columns": 1 },
-            "children": ["theme", "local"]
+          "settings": { "type": "StrTabs", "props": {}, "children": ["device", "look"] },
+          "device": {
+            "type": "StrSection",
+            "props": { "label": "Sync and this device" },
+            "children": ["local"]
           },
+          "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
           "theme": {
             "type": "StrThemeEditor",
             "props": { "mode": "compact", "apply": "page", "theme": { "$bindState": "/theme" } },

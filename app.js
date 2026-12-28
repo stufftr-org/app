@@ -9,6 +9,7 @@ import {
   bunkerBackend,
   canSaveChat,
   chatHistoryPart,
+  chatSyncPart,
   closeChat,
   connectBunker,
   createAccounts,
@@ -21,6 +22,7 @@ import {
   pictureOf,
   saveChat,
   setPageChat,
+  shareIntoChat,
   showNotifications,
   startChatHistory,
   startOfflineCache,
@@ -35,7 +37,7 @@ import {
 import 'https://stufftr.org/kit/split/base.js';
 import 'https://stufftr.org/kit/split/plugins.js';
 import 'https://stufftr.org/kit/split/dashboard-editor.js';
-import { registerServiceWorker } from 'https://stufftr.org/kit/split/pwa.js';
+import { onShare, registerServiceWorker, sharedText } from 'https://stufftr.org/kit/split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
 import { createSignOut } from './signOut.js';
 
@@ -49,7 +51,7 @@ setPageChat(undefined); // the active account's, once it is known (update)
 const openRows = () => spaceRows(['wss://free.evoluhq.com']);
 const sync = startEvolustrSync({
   gateways: ['nsite.lol'],
-  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() },
+  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart(), chatSettings: chatSyncPart() },
 });
 // Turning it on or unlocking asks the signer, whose questions a dialog would cover
 $('kept').addEventListener('click', (event) => {
@@ -269,5 +271,22 @@ notify.addEventListener('click', async () => {
   notify.hidden = await allowNotifications();
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
+
+// Something shared from another app (manifest.webmanifest, share_target) waits in the chosen chat:
+// nothing is sent by it. It may come before the accounts are back
+const chatReady = () =>
+  new Promise((resolve) => {
+    const look = () => {
+      const chat = chats.get(accounts.active()?.pubkey);
+      if (chat) resolve(chat);
+      else setTimeout(look, 500);
+    };
+    look();
+  });
+onShare(async (shared) => {
+  const files = shared.files.map(({ blob, name, type }) => new File([blob], name, { type }));
+  const id = await shareIntoChat(await chatReady(), { text: sharedText(shared), files });
+  if (id) open({ chat: id });
+});
 
 registerServiceWorker('sw.js');
