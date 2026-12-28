@@ -7,6 +7,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcff">
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131318">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="stufftr-192.png">
   <!-- stufftr from the kit's live CDN (stufftr.org/kit/, rebuilt on every merge to the kit's main):
        kit fixes reach the app without a release of the app -->
@@ -42,14 +43,13 @@
     #linked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--str-space-2); margin: var(--str-space-2); }
     #linked[hidden] { display: none; }
     [hidden] { display: none; }
-    form, .settings { display: flex; flex-direction: column; gap: var(--str-space-3); }
+    .settings { display: flex; flex-direction: column; gap: var(--str-space-3); }
   </style>
 </head>
 <body class="str-app">
   <str-post-offline></str-post-offline>
   <header>
     <span id="signer-place"></span>
-    <str-account-switcher id="accounts" hidden></str-account-switcher>
     <h1>stufftr</h1>
     <button id="open-settings" type="button" class="str-icon-button" aria-label="Settings" title="Settings">⚙</button>
   </header>
@@ -64,27 +64,10 @@
     <a href="https://github.com/stufftr-org/app/issues">Report a problem</a>
   </str-notice>
 
-  <!-- The first sign-in is the signer's widget: this only adds accounts beside it -->
-  <str-dialog id="add-account" heading="Another account">
-    <form id="bunker">
-      <p>Keep another account on this device. Its messages arrive while you use this one.</p>
-      <label class="str-field">
-        <span class="str-label">Its bunker (Amber, nsec.app…)</span>
-        <input class="str-input" name="address" placeholder="bunker://…" required />
-      </label>
-      <button type="submit" class="str-button str-filled">Connect</button>
-      <p id="bunker-error" class="str-message str-error" hidden></p>
-      <hr class="str-divider" />
-      <p class="str-hint">Or switch the signer at the top to another account. It has one at a time: this one is signed out of it, and stays in your list.</p>
-      <button id="sign-in" type="button" class="str-button str-tonal">Switch the signer's account</button>
-    </form>
-  </str-dialog>
-
   <str-dialog id="settings" heading="Settings">
     <div class="settings">
       <div class="str-toolbar">
         <button id="notify" type="button" class="str-button str-tonal">Turn on notifications</button>
-        <button id="open-accounts" type="button" class="str-button str-tonal" hidden>Another account</button>
         <button id="get-chats" type="button" class="str-button str-tonal">Get chats from my other devices</button>
         <str-post-install></str-post-install>
       </div>
