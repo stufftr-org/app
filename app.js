@@ -9,6 +9,7 @@ import {
   bunkerBackend,
   canSaveChat,
   chatHistoryPart,
+  chatSyncPart,
   closeChat,
   connectBunker,
   createAccounts,
@@ -21,6 +22,7 @@ import {
   pictureOf,
   saveChat,
   setPageChat,
+  shareIntoChat,
   showNotifications,
   startChatHistory,
   startOfflineCache,
@@ -28,14 +30,19 @@ import {
 import {
   manifestLink,
   readManifestLink,
+  registerManifestOpener,
   registerAddressKeeper,
   registerManifestAt,
   saveManifestDraft,
 } from 'https://stufftr.org/kit/split/dashboard.js';
-import 'https://stufftr.org/kit/split/base.js';
+import { shareIntoPost } from 'https://stufftr.org/kit/split/base.js';
 import 'https://stufftr.org/kit/split/plugins.js';
 import 'https://stufftr.org/kit/split/dashboard-editor.js';
-import { registerServiceWorker } from 'https://stufftr.org/kit/split/pwa.js';
+import {
+  registerServiceWorker,
+  registerShareAction,
+  sharedText,
+} from 'https://stufftr.org/kit/split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
 import { createSignOut } from './signOut.js';
 
@@ -49,7 +56,7 @@ setPageChat(undefined); // the active account's, once it is known (update)
 const openRows = () => spaceRows(['wss://free.evoluhq.com']);
 const sync = startEvolustrSync({
   gateways: ['nsite.lol'],
-  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() },
+  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart(), chatSettings: chatSyncPart() },
 });
 // Turning it on or unlocking asks the signer, whose questions a dialog would cover
 $('kept').addEventListener('click', (event) => {
@@ -170,6 +177,14 @@ $('keep-linked').addEventListener('click', async () => {
   else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
 });
 
+// A manifest edited here (its "⋯") and saved as a draft: that draft opens
+addEventListener('str-manifest-draft', (event) => open({ manifest: event.detail.address }));
+
+// "Open" on a manifest somebody sent in a chat: as such a link does
+registerManifestOpener(async (what) => {
+  location.href = await manifestLink(location.href, what.manifest ?? what.address);
+});
+
 // A manifest's file dropped anywhere opens as such a link does; what takes files itself (a chat, a
 // form) got them first
 addEventListener('dragover', (event) => {
@@ -269,5 +284,36 @@ notify.addEventListener('click', async () => {
   notify.hidden = await allowNotifications();
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
+
+// Something shared from another app (manifest.webmanifest, share_target) becomes the chosen chat's
+// draft, or a post to write: nothing is sent by it. It may come before the accounts are back
+const chatReady = () =>
+  new Promise((resolve) => {
+    const look = () => {
+      const chat = chats.get(accounts.active()?.pubkey);
+      if (chat) resolve(chat);
+      else setTimeout(look, 500);
+    };
+    look();
+  });
+const received = (shared) => ({
+  text: sharedText(shared),
+  files: shared.files.map(({ blob, name, type }) => new File([blob], name, { type })),
+});
+registerShareAction({
+  id: 'chat',
+  label: 'Send in a chat',
+  run: async (shared) => {
+    const id = await shareIntoChat(await chatReady(), received(shared));
+    if (id) open({ chat: id });
+  },
+});
+registerShareAction({
+  id: 'post',
+  label: 'Write a post',
+  run: (shared) => shareIntoPost(received(shared)),
+});
+// Asks what to do with it; it takes shares from here on
+document.body.append(document.createElement('str-share-chooser'));
 
 registerServiceWorker('sw.js');

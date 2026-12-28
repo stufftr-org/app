@@ -13,13 +13,18 @@ export function createSignOut({ canSaveChat, saveChat, forgetChat, closeChat }) 
   });
   $('keep').addEventListener('click', () => dialog.close());
   $('forget').addEventListener('click', async ({ target }) => {
-    target.disabled = true;
+    // Moving them to the sync, or taking them out, can take a while
+    const label = target.textContent;
+    target.disabled = $('keep').disabled = true;
+    target.textContent = 'Removing… this can take a minute';
+    await new Promise(requestAnimationFrame);
     for (const pubkey of [...leaving]) {
       if (!canSaveChat(pubkey)) await forgetChat(pubkey);
       else if (!(await saveChat(pubkey)).success) continue; // still here: said below
       leaving.delete(pubkey);
     }
-    target.disabled = false;
+    target.disabled = $('keep').disabled = false;
+    target.textContent = label;
     $('leaving-error').hidden = leaving.size === 0;
     if (leaving.size === 0) dialog.close();
   });
