@@ -177,6 +177,9 @@ $('keep-linked').addEventListener('click', async () => {
   else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
 });
 
+// A manifest edited here (its "⋯") and saved as a draft: that draft opens
+addEventListener('str-manifest-draft', (event) => open({ manifest: event.detail.address }));
+
 // "Open" on a manifest somebody sent in a chat: as such a link does
 registerManifestOpener(async (what) => {
   location.href = await manifestLink(location.href, what.manifest ?? what.address);

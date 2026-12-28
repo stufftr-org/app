@@ -127,7 +127,8 @@
               },
               "section": {
                 "$state": "/section"
-              }
+              },
+              "menu": true
             },
             "visible": {
               "$state": "/manifest"
