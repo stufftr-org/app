@@ -37,7 +37,11 @@ import {
 import 'https://stufftr.org/kit/split/base.js';
 import 'https://stufftr.org/kit/split/plugins.js';
 import 'https://stufftr.org/kit/split/dashboard-editor.js';
-import { onShare, registerServiceWorker, sharedText } from 'https://stufftr.org/kit/split/pwa.js';
+import {
+  registerServiceWorker,
+  registerShareAction,
+  sharedText,
+} from 'https://stufftr.org/kit/split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
 import { createSignOut } from './signOut.js';
 
@@ -272,8 +276,8 @@ notify.addEventListener('click', async () => {
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
 
-// Something shared from another app (manifest.webmanifest, share_target) waits in the chosen chat:
-// nothing is sent by it. It may come before the accounts are back
+// Something shared from another app (manifest.webmanifest, share_target) becomes the chosen chat's
+// draft: nothing is sent by it. It may come before the accounts are back
 const chatReady = () =>
   new Promise((resolve) => {
     const look = () => {
@@ -283,10 +287,16 @@ const chatReady = () =>
     };
     look();
   });
-onShare(async (shared) => {
-  const files = shared.files.map(({ blob, name, type }) => new File([blob], name, { type }));
-  const id = await shareIntoChat(await chatReady(), { text: sharedText(shared), files });
-  if (id) open({ chat: id });
+registerShareAction({
+  id: 'chat',
+  label: 'Send in a chat',
+  run: async (shared) => {
+    const files = shared.files.map(({ blob, name, type }) => new File([blob], name, { type }));
+    const id = await shareIntoChat(await chatReady(), { text: sharedText(shared), files });
+    if (id) open({ chat: id });
+  },
 });
+// Asks what to do with it once there are several actions; it takes shares from here on
+document.body.append(document.createElement('str-share-chooser'));
 
 registerServiceWorker('sw.js');
