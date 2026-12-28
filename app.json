@@ -1,0 +1,161 @@
+{
+  "$schema": "stufftr:manifest@0.1.0",
+  "id": "stufftr-app",
+  "version": "1.0.0",
+  "metadata": {
+    "name": "stufftr",
+    "description": "The app at app.stufftr.org: the menu, and beside it an open chat or manifest"
+  },
+  "persist": {
+    "/added": "private",
+    "/pinned": "private",
+    "/folded": "device"
+  },
+  "body": [
+    {
+      "format": "json-render@0.24",
+      "spec": {
+        "root": "app",
+        "state": {
+          "chat": "",
+          "manifest": "",
+          "section": "",
+          "added": [],
+          "pinned": [],
+          "folded": {}
+        },
+        "elements": {
+          "app": {
+            "type": "StrSplit",
+            "props": {
+              "fill": true,
+              "startSize": "20rem",
+              "collapsed": {
+                "$cond": {
+                  "$state": "/host/screen/width",
+                  "lt": 640
+                },
+                "$then": {
+                  "$cond": {
+                    "$or": [
+                      {
+                        "$state": "/chat"
+                      },
+                      {
+                        "$state": "/manifest"
+                      }
+                    ]
+                  },
+                  "$then": "start",
+                  "$else": "end"
+                },
+                "$else": ""
+              },
+              "fixed": {
+                "$cond": {
+                  "$state": "/host/screen/width",
+                  "lt": 640
+                },
+                "$then": true,
+                "$else": false
+              }
+            },
+            "children": [],
+            "slots": {
+              "start": [
+                "menu"
+              ],
+              "end": [
+                "back",
+                "chat",
+                "page"
+              ]
+            }
+          },
+          "menu": {
+            "type": "StrAppNav",
+            "props": {
+              "create": ["dm", "group", "channel", "community"],
+              "chat": {
+                "$bindState": "/chat"
+              },
+              "manifest": {
+                "$bindState": "/manifest"
+              },
+              "section": {
+                "$bindState": "/section"
+              },
+              "added": {
+                "$bindState": "/added"
+              },
+              "pinned": {
+                "$bindState": "/pinned"
+              },
+              "folded": {
+                "$bindState": "/folded"
+              }
+            },
+            "children": []
+          },
+          "chat": {
+            "type": "StrChat",
+            "props": {
+              "conversation": {
+                "$bindState": "/chat"
+              }
+            },
+            "visible": {
+              "$state": "/chat"
+            },
+            "children": []
+          },
+          "page": {
+            "type": "StrDashboard",
+            "props": {
+              "src": {
+                "$state": "/manifest"
+              },
+              "section": {
+                "$state": "/section"
+              }
+            },
+            "visible": {
+              "$state": "/manifest"
+            },
+            "children": []
+          },
+          "back": {
+            "type": "StrButton",
+            "props": {
+              "label": "Back",
+              "variant": "text"
+            },
+            "visible": {
+              "$state": "/host/screen/width",
+              "lt": 640
+            },
+            "on": {
+              "press": [
+                {
+                  "action": "setState",
+                  "params": {
+                    "statePath": "/chat",
+                    "value": ""
+                  }
+                },
+                {
+                  "action": "setState",
+                  "params": {
+                    "statePath": "/manifest",
+                    "value": ""
+                  }
+                }
+              ]
+            },
+            "children": []
+          }
+        }
+      }
+    }
+  ]
+}

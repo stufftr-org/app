@@ -11,11 +11,11 @@
   <!-- stufftr from the kit's live CDN (stufftr.org/kit/, rebuilt on every merge to the kit's main):
        kit fixes reach the app without a release of the app -->
   <link rel="stylesheet" href="https://stufftr.org/kit/ui.css">
-  <!-- The theme before anything shows; app.js follows it from then on -->
+  <!-- The theme before anything shows; the theme editor in Settings follows it from then on -->
   <script>
-    const scheme = localStorage.getItem('stufftr-app:scheme') ?? 'system';
-    const systemIsDark = matchMedia('(prefers-color-scheme: dark)').matches;
-    document.documentElement.classList.toggle('dark', scheme === 'dark' || (scheme === 'system' && systemIsDark));
+    const kept = localStorage.getItem('stufftr-app:dark');
+    const isDark = kept === null ? matchMedia('(prefers-color-scheme: dark)').matches : kept === 'true';
+    document.documentElement.classList.toggle('dark', isDark);
   </script>
   <!-- nostr-shard-signer sign-in: Google/Apple/X, an extension or a bunker. Your own site's accounts:
        add data-client-id="<Web3Auth client ID>" -->
@@ -27,42 +27,39 @@
     html, body { height: 100%; margin: 0; }
     /* The visible part: in Safari its toolbar covers the bottom of 100% */
     body { height: 100dvh; }
-    body { display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); box-sizing: border-box; }
-    str-chat-panel { flex: 1; min-height: 0; }
-    /* The signer's widget: signed in, it's the account's picture at the top left (its requests open
-       there too); signed out, its button is below the chat */
+    body { display: flex; flex-direction: column; padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom); box-sizing: border-box; }
+    /* The app takes what the bar and the notices leave; its two panes are that high (app.json, fill) */
+    #app { flex: 1; min-height: 0; overflow: hidden; container-type: size; --str-fill-height: 100cqh; }
+    body.signed-out { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+    header { flex: none; display: flex; align-items: center; gap: var(--str-space-2); height: 3rem; padding-inline: var(--str-space-2); box-sizing: border-box; border-bottom: 1px solid var(--str-color-outline-variant); }
+    header h1 { margin: 0; font-size: var(--str-text-lg); }
+    header #open-settings { margin-inline-start: auto; }
+    /* The signer's widget: signed in, it's the account's picture in the bar (its requests open
+       there too); signed out, its button is below the app */
     body.signed-in #nostr-signer-container { inset: calc(0.25rem + env(safe-area-inset-top)) auto auto 0.5rem; container-type: inline-size; pointer-events: none; }
     #nostr-signer-container iframe { pointer-events: auto; }
     body.signed-in #signer-place { width: 2.75rem; height: 2.5rem; }
-    body.signed-out { padding-bottom: 5.5rem; }
-    /* Where an open chat has its Back button there (phones, stacked), only requests show */
-    body:has(str-chat-panel[conversation][layout='stacked']) #nostr-signer-container::before { visibility: hidden; }
-    @container (max-width: 4rem) {
-      body:has(str-chat-panel[conversation][layout='stacked']) #nostr-signer-container iframe { visibility: hidden; }
-    }
-    @media (max-width: 44rem) {
-      body:has(str-chat-panel[conversation]) #nostr-signer-container::before { visibility: hidden; }
-      @container (max-width: 4rem) {
-        body:has(str-chat-panel[conversation]) #nostr-signer-container iframe { visibility: hidden; }
-      }
-    }
-    /* Until the chat has loaded */
-    str-chat-panel:not(:defined) { display: grid; place-items: center; }
-    str-chat-panel:not(:defined) > * { display: none; }
-    str-chat-panel:not(:defined)::before { content: 'Loading…'; }
+    #linked { display: flex; flex-wrap: wrap; align-items: center; gap: var(--str-space-2); margin: var(--str-space-2); }
+    #linked[hidden] { display: none; }
     [hidden] { display: none; }
-    form { display: flex; flex-direction: column; gap: var(--str-space-3); }
+    form, .settings { display: flex; flex-direction: column; gap: var(--str-space-3); }
   </style>
 </head>
 <body class="str-app">
   <str-post-offline></str-post-offline>
-  <str-chat-panel id="panel" layout="auto" create="dm,group,channel">
-    <span id="signer-place" slot="start"></span>
-    <str-account-switcher id="accounts" slot="start" hidden></str-account-switcher>
-    <button id="open-settings" slot="end" type="button" class="str-icon-button" aria-label="Settings" title="Settings">⚙</button>
-  </str-chat-panel>
-  <!-- Below the chat: signed out it's over the sign-in button, and at the top it would push the
-       chat's header away from the signer's widget -->
+  <header>
+    <span id="signer-place"></span>
+    <str-account-switcher id="accounts" hidden></str-account-switcher>
+    <h1>stufftr</h1>
+    <button id="open-settings" type="button" class="str-icon-button" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+  <!-- A manifest that came in the link itself: only shown, until the reader keeps it -->
+  <p id="linked" class="str-message" hidden>
+    <span>This came with the link and isn't published. Nothing of it is saved.</span>
+    <button id="keep-linked" type="button" class="str-button str-tonal str-small">Save draft</button>
+  </p>
+  <!-- The app is a manifest: app.json -->
+  <str-dashboard id="app" keep-as="stufftr-app" anchors="false"></str-dashboard>
   <str-notice kind="beta" hideable remember>
     <a href="https://github.com/stufftr-org/app/issues">Report a problem</a>
   </str-notice>
@@ -84,60 +81,24 @@
   </str-dialog>
 
   <str-dialog id="settings" heading="Settings">
-    <form id="options">
+    <div class="settings">
       <div class="str-toolbar">
         <button id="notify" type="button" class="str-button str-tonal">Turn on notifications</button>
         <button id="open-accounts" type="button" class="str-button str-tonal" hidden>Another account</button>
         <button id="get-chats" type="button" class="str-button str-tonal">Get chats from my other devices</button>
         <str-post-install></str-post-install>
       </div>
-      <label class="str-field">
-        <span class="str-label">Theme</span>
-        <select class="str-input" name="scheme">
-          <option value="system">As the device</option><option value="light">Light</option><option value="dark">Dark</option>
-        </select>
-      </label>
-      <h3 class="str-title">Your chats on your devices</h3>
-      <str-post-sync id="sync"></str-post-sync>
-      <!-- The playground: each is an attribute of <str-chat-panel>, as set on the page above -->
-      <h3 class="str-title">Try the chat's parameters</h3>
-      <label class="str-field">
-        <span class="str-label">layout</span>
-        <select class="str-input" name="layout"><option>auto</option><option>split</option><option>stacked</option></select>
-      </label>
-      <label class="str-field">
-        <span class="str-label">mode</span>
-        <select class="str-input" name="mode"><option>read-write</option><option>read</option><option>write</option></select>
-      </label>
-      <label class="str-field">
-        <span class="str-label">min-security</span>
-        <select class="str-input" name="min-security"><option>public</option><option>basic</option><option>high</option></select>
-      </label>
-      <label class="str-field">
-        <span class="str-label">allow-downgrade</span>
-        <select class="str-input" name="allow-downgrade"><option>true</option><option>false</option></select>
-      </label>
-      <label class="str-field">
-        <span class="str-label">filter</span>
-        <input class="str-input" name="filter" placeholder="e.g. marmot,unread" />
-      </label>
-      <label class="str-field">
-        <span class="str-label">plugins</span>
-        <input class="str-input" name="plugins" value="markdown,media,links,profile,geo" />
-      </label>
-      <label class="str-field">
-        <span class="str-label">create</span>
-        <input class="str-input" name="create" value="dm,group,channel" />
-      </label>
-      <code id="html"></code>
-    </form>
+      <!-- The theme, and what is kept on this device: settings.json -->
+      <str-dashboard id="kept" keep-as="stufftr-app-settings" anchors="false"></str-dashboard>
+    </div>
   </str-dialog>
 
-  <str-dialog id="saving" heading="Signing out"><p>Moving your chats to your sync…</p></str-dialog>
-
   <str-dialog id="signed-out" heading="Signed out">
-    <p>Your chats are hidden, but still saved in this browser for your next sign-in. Remove them if others use it.</p>
-    <p class="str-hint">Marmot chats that aren't on another device of yours can't be read again afterwards.</p>
+    <p>What should happen to your chats in this browser?</p>
+    <p><strong>Keep them:</strong> hidden until you sign in again. Others who use this browser could get at them.</p>
+    <p id="leaving-synced" hidden><strong>Remove them:</strong> they move to your sync first, and come back when you sign in. If no other device of yours has them, only the sync relay does, and it may delete them.</p>
+    <p id="leaving-only-here"><strong>Remove them:</strong> they are gone from here. Marmot chats that aren't on another device of yours can't be read again.</p>
+    <p id="leaving-error" class="str-message str-error" role="alert" hidden>They couldn't be moved to your sync, so they are still in this browser. Try again when you are online.</p>
     <div class="str-dialog-actions">
       <button id="forget" type="button" class="str-button str-danger">Remove them</button>
       <button id="keep" type="button" class="str-button str-filled">Keep them</button>

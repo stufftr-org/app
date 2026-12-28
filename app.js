@@ -1,6 +1,7 @@
-// The chat as an app (plain JavaScript, stufftr's split modules from this site's root; elsewhere
-// https://stufftr-org.github.io/kit/split/…). The chat is <str-chat-panel>; this file adds
-// several accounts, notifications for all of them, and the settings.
+// The app (plain JavaScript, stufftr's split modules from the kit's CDN). What it shows is a manifest,
+// app.json: the menu, and beside it an open chat or manifest. What is open is in the address
+// (`#chat=…`, `#manifest=…&section=…`), so this file opens something by changing it. The rest here is
+// what a manifest can't be: several accounts, sync, notifications, signing out and the install.
 import {
   accountChat,
   allowNotifications,
@@ -12,27 +13,35 @@ import {
   connectBunker,
   createAccounts,
   fetchProfiles,
-  followColorScheme,
   followPageSigner,
   forgetChat,
-  keepChatInAddress,
   nameOf,
   notificationsAllowed,
   pageBackend,
   pictureOf,
   saveChat,
+  setPageChat,
   showNotifications,
   startChatHistory,
   startOfflineCache,
 } from 'https://stufftr.org/kit/split/chat.js';
+import {
+  readManifestLink,
+  registerAddressKeeper,
+  registerManifestAt,
+  saveManifestDraft,
+} from 'https://stufftr.org/kit/split/dashboard.js';
+import 'https://stufftr.org/kit/split/base.js';
+import 'https://stufftr.org/kit/split/plugins.js';
+import 'https://stufftr.org/kit/split/dashboard-editor.js';
 import { registerServiceWorker } from 'https://stufftr.org/kit/split/pwa.js';
 import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
+import { createSignOut } from './signOut.js';
 
 const $ = (id) => document.getElementById(id);
-const panel = $('panel');
-keepChatInAddress(panel); // a reload opens the same chat
 const switcher = $('accounts');
 switcher.messages = { add: 'Another account' };
+setPageChat(undefined); // the active account's, once it is known (update)
 
 // Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own
 // sync, once they turn it on, and in a history a chat shares
@@ -41,9 +50,8 @@ const sync = startEvolustrSync({
   gateways: ['nsite.lol'],
   parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart() },
 });
-$('sync').sync = sync;
 // Turning it on or unlocking asks the signer, whose questions a dialog would cover
-$('sync').addEventListener('click', (event) => {
+$('kept').addEventListener('click', (event) => {
   if (event.composedPath().some((e) => e.part?.contains('primary'))) $('settings').close();
 });
 startChatHistory({ open: openRows, sync });
@@ -91,31 +99,7 @@ async function showAccounts() {
   $('open-accounts').hidden = items.length === 0;
 }
 
-// After signing out: the chats move to the user's sync, or they choose what to do with them
-const left = $('signed-out');
-const leaving = new Set();
-async function leave(pubkey) {
-  if (canSaveChat(pubkey)) {
-    $('saving').showModal();
-    const saved = await saveChat(pubkey);
-    $('saving').close();
-    if (saved.success) return;
-  }
-  leaving.add(pubkey);
-  if (!left.open) left.showModal();
-}
-left.addEventListener('close', () => {
-  for (const pubkey of leaving) void closeChat(pubkey);
-  leaving.clear();
-});
-$('forget').addEventListener('click', async ({ target }) => {
-  target.disabled = true;
-  for (const pubkey of leaving) await forgetChat(pubkey);
-  leaving.clear();
-  target.disabled = false;
-  left.close();
-});
-$('keep').addEventListener('click', () => left.close());
+const leave = createSignOut({ canSaveChat, saveChat, forgetChat, closeChat });
 
 async function update() {
   // Removed, or signed out
@@ -124,7 +108,7 @@ async function update() {
     chats.delete(pubkey);
     // Another account is being added: the ones before come back
     if (others.some((a) => a.pubkey === pubkey)) void closeChat(pubkey);
-    else void leave(pubkey);
+    else leave(pubkey);
   }
   await Promise.all(accounts.list().map(openChat));
   for (const stop of stops) stop();
@@ -134,24 +118,70 @@ async function update() {
     showNotifications(all, {
       icon: 'icon-192.png',
       isShown: (n) =>
-        n.pubkey === accounts.active()?.pubkey && n.conversation.id === panel.conversation,
+        n.pubkey === accounts.active()?.pubkey && n.conversation.id === openIn('chat'),
       onClick: ({ pubkey, conversation }) => openConversation(pubkey, conversation.id),
     }),
   ];
   const active = accounts.active();
-  panel.chat = active && chats.get(active.pubkey);
+  const chat = active && chats.get(active.pubkey);
+  setPageChat(chat);
   // Messages that came while another account was signed in
-  if (active && accounts.ready(active.pubkey)) void panel.chat?.unlock();
+  if (active && accounts.ready(active.pubkey)) void chat?.unlock();
   await fetchProfiles(accounts.list().map((a) => a.pubkey));
   await showAccounts();
 }
 
-async function openConversation(pubkey, id) {
+function openConversation(pubkey, id) {
   accounts.switchTo(pubkey);
-  panel.chat = chats.get(pubkey);
-  await panel.updateComplete;
-  panel.conversation = id;
+  setPageChat(chats.get(pubkey));
+  open({ chat: id });
 }
+
+// What is open is in the address: app.json's state follows it, and Back and a reload work
+registerAddressKeeper();
+const openIn = (name) => new URLSearchParams(location.hash.slice(1)).get(name) ?? '';
+/** Opens `{ chat }` or `{ manifest }`; `{}`: only the menu */
+const open = (what) => {
+  location.hash = new URLSearchParams(what);
+};
+
+// A link with the manifest itself in it (from an AI chat, a draft page): shown, nothing kept
+const linked = new Map(); // by its text in the address
+async function openLinked() {
+  const text = openIn('manifest');
+  if (text && !linked.has(text)) {
+    const read = await readManifestLink(location.href);
+    if (read && !read.success) {
+      open({});
+      alert(read.error.message);
+    } else if (read?.data.manifest) {
+      linked.set(text, read.data.manifest);
+      registerManifestAt(text, read.data.manifest);
+    }
+  }
+  $('linked').hidden = !linked.has(openIn('manifest'));
+}
+addEventListener('popstate', () => void openLinked());
+$('keep-linked').addEventListener('click', async () => {
+  const manifest = linked.get(openIn('manifest'));
+  const address = await saveManifestDraft(manifest);
+  if (address) open({ manifest: address });
+  else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
+});
+
+// The app and its settings, once what the address names is known
+async function start() {
+  const manifestOf = (file) => fetch(file).then((response) => response.json());
+  const [manifest, settings] = await Promise.all([
+    manifestOf('app.json'),
+    manifestOf('settings.json'),
+    openLinked(),
+  ]);
+  const persist = { '/chat': 'address', '/manifest': 'address', '/section': 'address' };
+  Object.assign($('app'), { persist, manifest });
+  $('kept').manifest = settings;
+}
+void start();
 
 // Where the signer's widget is (see the page's styles)
 const placeSigner = ({ loggedIn }) => {
@@ -180,7 +210,7 @@ switcher.addEventListener('account-remove', async (e) => {
 
 $('get-chats').addEventListener('click', async () => {
   $('settings').close();
-  const asked = await panel.chat?.devices?.ask();
+  const asked = await chats.get(accounts.active()?.pubkey)?.devices?.ask();
   if (asked && !asked.success) alert(asked.error.message);
 });
 $('open-accounts').addEventListener('click', () => {
@@ -211,37 +241,10 @@ $('bunker').addEventListener('submit', async (event) => {
   }
 });
 
-// Settings: the theme, notifications, and the panel's attributes
-const options = $('options');
-let stopScheme = () => {};
-const setScheme = (scheme) => {
-  stopScheme();
-  stopScheme = followColorScheme(scheme);
-};
-options.elements.scheme.value = localStorage.getItem('stufftr-app:scheme') ?? 'system';
-setScheme(options.elements.scheme.value);
-
-const ATTRIBUTES = [
-  'layout',
-  'mode',
-  'min-security',
-  'allow-downgrade',
-  'filter',
-  'plugins',
-  'create',
-];
-const showHtml = () => {
-  const set = ATTRIBUTES.map((name) => [name, options.elements[name].value]).filter(([, v]) => v);
-  $('html').textContent = `<str-chat-panel ${set.map(([n, v]) => `${n}="${v}"`).join(' ')}>`;
-};
-options.addEventListener('change', ({ target }) => {
-  if (target.name === 'scheme') {
-    localStorage.setItem('stufftr-app:scheme', target.value);
-    setScheme(target.value);
-  } else panel.setAttribute(target.name, target.value);
-  showHtml();
-});
-showHtml();
+// The theme's light or dark, for the page before the kit has loaded (index.html)
+new MutationObserver(() => {
+  localStorage.setItem('stufftr-app:dark', document.documentElement.classList.contains('dark'));
+}).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
 const notify = $('notify');
 notify.hidden = notificationsAllowed();
