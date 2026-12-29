@@ -2,19 +2,15 @@
 // app.json: the menu, and beside it an open chat or manifest. What is open is in the address
 // (`#chat=…`, `#manifest=…&section=…`), so this file opens something by changing it. The rest here is
 // what a manifest can't be: the account, sync, notifications, signing out and the install.
+import * as chatKit from 'https://stufftr.org/kit/split/chat.js';
 import {
   accountChat,
   allowNotifications,
   browserChatSigner,
-  canSaveChat,
-  chatHistoryPart,
-  chatSyncPart,
   closeChat,
   fetchProfiles,
-  forgetChat,
   notificationsAllowed,
   pageBackend,
-  saveChat,
   setPageChat,
   shareIntoChat,
   showNotifications,
@@ -37,22 +33,35 @@ import {
   registerShareAction,
   sharedText,
 } from 'https://stufftr.org/kit/split/pwa.js';
-import { DEFAULT_SYNC_PARTS, spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
-import { createSignOut } from './signOut.js';
+import { keepMapSettingsIn } from 'https://stufftr.org/kit/split/map.js';
+import * as syncKit from 'https://stufftr.org/kit/split/sync.js';
+
+// "Fill with AI" and its settings: small, the rest loads when somebody opens them
+import('https://stufftr.org/kit/split/ai.js').catch(() => {}); // not in the kit before stufftr-org/kit#1032
 
 const $ = (id) => document.getElementById(id);
 setPageChat(undefined); // the account's, once it is known (follow)
 
-// Where Marmot messages are kept besides this browser (Evolu loads on first use): in the user's own
-// sync, once they turn it on, and in a history a chat shares
-const openRows = () => spaceRows(['wss://free.evoluhq.com']);
-const sync = startEvolustrSync({
+// Where things are kept besides this browser (Evolu loads on first use): in the user's own sync, as
+// they choose in Settings, and in a history a chat shares. Messages go to the user's own devices here
+// unless they choose otherwise (the kit's default is only this one)
+const openRows = () => syncKit.spaceRows(['wss://free.evoluhq.com']);
+const sync = syncKit.startEvolustrSync({
   gateways: ['nsite.lol'],
-  parts: { ...DEFAULT_SYNC_PARTS, chats: chatHistoryPart(), chatSettings: chatSyncPart() },
+  presets: { chats: { messages: { default: 'private' } } },
+  // The kit before stufftr-org/kit#1032; to be removed after it
+  parts: syncKit.DEFAULT_SYNC_PARTS && {
+    ...syncKit.DEFAULT_SYNC_PARTS,
+    chats: chatKit.chatHistoryPart(),
+    chatSettings: chatKit.chatSyncPart(),
+  },
 });
+void keepMapSettingsIn(sync.settings);
 // Turning it on or unlocking asks the signer, whose questions a dialog would cover
 $('kept').addEventListener('click', (event) => {
-  if (event.composedPath().some((e) => e.part?.contains('primary'))) $('settings').close();
+  const path = event.composedPath();
+  const isSync = path.some((e) => e.localName === 'str-post-sync');
+  if (isSync && path.some((e) => e.part?.contains('primary'))) $('settings').close();
 });
 startChatHistory({ open: openRows, sync });
 // Profiles, follow lists and relay lists, offline too; "On this device" shows them with limits
@@ -60,7 +69,8 @@ startOfflineCache({ plan: { kinds: [0, 3, 10002] } });
 
 // The account: whoever is signed in with the page's signer, where another one is added and chosen
 const signers = pageBackend(browserChatSigner());
-const leave = createSignOut({ canSaveChat, saveChat, forgetChat, closeChat });
+// Asks what happens to the chats in this browser; before stufftr-org/kit#1032 they stay in it
+const leave = chatKit.leaveChat ?? closeChat;
 let account;
 let chat;
 let stopNotifications = () => {};
@@ -74,7 +84,7 @@ async function follow(pubkey) {
   stopNotifications();
   if (before && openIn('chat')) open({}); // the account before's
   if (before && pubkey) void closeChat(before);
-  else if (before) leave(before);
+  else if (before) void leave(before);
   if (!pubkey) return;
   const opened = await accountChat(pubkey, signers.signer({ pubkey, via: 'page' })).catch(() => undefined);
   if (account !== pubkey || !opened) return; // another one was chosen meanwhile

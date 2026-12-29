@@ -76,18 +76,6 @@
     </div>
   </str-dialog>
 
-  <str-dialog id="signed-out" heading="Signed out">
-    <p>What should happen to your chats in this browser?</p>
-    <p><strong>Keep them:</strong> hidden until you sign in again. Others who use this browser could get at them.</p>
-    <p id="leaving-synced" hidden><strong>Remove them:</strong> they move to your sync first, and come back when you sign in. If no other device of yours has them, only the sync relay does, and it may delete them.</p>
-    <p id="leaving-only-here"><strong>Remove them:</strong> they are gone from here. Marmot chats that aren't on another device of yours can't be read again.</p>
-    <p id="leaving-error" class="str-message str-error" role="alert" hidden>They couldn't be moved to your sync, so they are still in this browser. Try again when you are online.</p>
-    <div class="str-dialog-actions">
-      <button id="forget" type="button" class="str-button str-danger">Remove them</button>
-      <button id="keep" type="button" class="str-button str-filled">Keep them</button>
-    </div>
-  </str-dialog>
-
   <str-post-update></str-post-update>
   <script type="module" src="app.js"></script>
 </body>
