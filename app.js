@@ -124,6 +124,7 @@ addEventListener('str-manifest-draft', (event) => open({ manifest: event.detail.
 
 // "Open" on a manifest somebody sent in a chat: as such a link does
 registerManifestOpener(async (what) => {
+  $('settings').close(); // from a draft in it
   location.href = await manifestLink(location.href, what.manifest ?? what.address);
 });
 
