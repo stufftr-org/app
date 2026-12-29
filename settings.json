@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "metadata": {
     "name": "Settings",
-    "description": "The settings of app.stufftr.org: the theme, and what is kept on this device"
+    "description": "The settings of app.stufftr.org: sync and where things are kept, the user's AI and maps, relays, this device and the theme"
   },
   "persist": { "/theme": "private" },
   "body": [
@@ -14,9 +14,12 @@
         "root": "settings",
         "state": { "theme": {} },
         "elements": {
-          "settings": { "type": "StrTabs", "props": {}, "children": ["sync", "relays", "device", "look"] },
+          "settings": { "type": "StrTabs", "props": {}, "children": ["sync", "services", "relays", "device", "look"] },
           "sync": { "type": "StrSection", "props": { "label": "Sync" }, "children": ["syncParts"] },
           "syncParts": { "type": "StrPostLocal", "props": { "parts": ["sync"] }, "children": [] },
+          "services": { "type": "StrSection", "props": { "label": "AI and maps" }, "children": ["ai", "maps"] },
+          "ai": { "type": "StrAiSettings", "props": {}, "children": [] },
+          "maps": { "type": "StrMapSettings", "props": {}, "children": [] },
           "relays": { "type": "StrSection", "props": { "label": "Nostr relays" }, "children": ["relayParts"] },
           "relayParts": { "type": "StrPostLocal", "props": { "parts": ["relays"] }, "children": [] },
           "device": { "type": "StrSection", "props": { "label": "This device" }, "children": ["deviceParts"] },
