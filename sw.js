@@ -18,6 +18,7 @@ StufftrPwa.startServiceWorker({
       'stufftr-192.png',
       'stufftr-512.png',
       `${KIT}ui.css`,
+      `${KIT}split/ai.js`,
       `${KIT}split/base.js`,
       `${KIT}split/chat.js`,
       `${KIT}split/dashboard.js`,
