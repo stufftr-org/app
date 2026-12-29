@@ -14,7 +14,7 @@
         "root": "settings",
         "state": { "theme": {} },
         "elements": {
-          "settings": { "type": "StrTabs", "props": {}, "children": ["sync", "services", "relays", "device", "look"] },
+          "settings": { "type": "StrTabs", "props": {}, "children": ["look", "device", "sync", "relays", "services"] },
           "sync": { "type": "StrSection", "props": { "label": "Sync" }, "children": ["syncParts"] },
           "syncParts": { "type": "StrPostLocal", "props": { "parts": ["sync"] }, "children": [] },
           "services": { "type": "StrSection", "props": { "label": "AI and maps" }, "children": ["ai", "maps"] },
@@ -25,7 +25,7 @@
           "device": { "type": "StrSection", "props": { "label": "This device" }, "children": ["deviceParts"] },
           "deviceParts": {
             "type": "StrPostLocal",
-            "props": { "parts": ["outbox", "storage", "kept"] },
+            "props": { "parts": ["outbox", "storage"] },
             "children": []
           },
           "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
