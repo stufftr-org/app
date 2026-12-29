@@ -81,6 +81,8 @@ async function follow(pubkey) {
     icon: 'stufftr-192.png',
     isShown: ({ conversation }) => conversation.id === openIn('chat'),
     onClick: ({ conversation }) => open({ chat: conversation.id }),
+    // Where a press leads when the app was closed meanwhile
+    url: ({ conversation }) => `#${new URLSearchParams({ chat: conversation.id })}`,
   });
   // Messages that came while nobody, or another account, was signed in
   void chat.unlock();
