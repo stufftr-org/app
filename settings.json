@@ -25,7 +25,7 @@
           "device": { "type": "StrSection", "props": { "label": "This device" }, "children": ["deviceParts"] },
           "deviceParts": {
             "type": "StrPostLocal",
-            "props": { "parts": ["outbox", "storage"] },
+            "props": { "parts": ["outbox", "storage", "backup"] },
             "children": []
           },
           "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
