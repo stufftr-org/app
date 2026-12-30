@@ -20,6 +20,7 @@
           "chat": "",
           "manifest": "",
           "section": "",
+          "openPost": "",
           "added": [],
           "pinned": [],
           "folded": {}
@@ -43,6 +44,9 @@
                       },
                       {
                         "$state": "/manifest"
+                      },
+                      {
+                        "$state": "/openPost"
                       }
                     ]
                   },
@@ -68,7 +72,8 @@
               "end": [
                 "back",
                 "chat",
-                "page"
+                "page",
+                "post"
               ]
             }
           },
@@ -89,6 +94,9 @@
               },
               "section": {
                 "$bindState": "/section"
+              },
+              "post": {
+                "$bindState": "/openPost"
               },
               "added": {
                 "$bindState": "/added"
@@ -136,6 +144,19 @@
             },
             "children": []
           },
+          "post": {
+            "type": "StrPost",
+            "props": {
+              "address": {
+                "$state": "/openPost"
+              },
+              "thread": true
+            },
+            "visible": {
+              "$state": "/openPost"
+            },
+            "children": []
+          },
           "back": {
             "type": "StrButton",
             "props": {
@@ -150,7 +171,14 @@
                   "lt": 640
                 },
                 {
-                  "$state": "/manifest"
+                  "$or": [
+                    {
+                      "$state": "/manifest"
+                    },
+                    {
+                      "$state": "/openPost"
+                    }
+                  ]
                 }
               ]
             },
@@ -160,6 +188,13 @@
                   "action": "setState",
                   "params": {
                     "statePath": "/manifest",
+                    "value": ""
+                  }
+                },
+                {
+                  "action": "setState",
+                  "params": {
+                    "statePath": "/openPost",
                     "value": ""
                   }
                 }

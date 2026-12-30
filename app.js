@@ -13,6 +13,7 @@ import {
   pageBackend,
   setInviteBase,
   setPageChat,
+  chatSearch,
   shareIntoChat,
   showNotifications,
   startChatHistory,
@@ -20,6 +21,7 @@ import {
 } from 'https://stufftr.org/kit/split/chat.js';
 import {
   manifestLink,
+  ownPostTypeSearch,
   readManifestLink,
   registerManifestOpener,
   registerAddressKeeper,
@@ -101,7 +103,7 @@ const chatReady = () =>
     };
     look();
   });
-/** Opens `{ chat }` or `{ manifest }`; `{}`: only the menu */
+/** Opens `{ chat }`, `{ manifest }` or `{ openPost }`; `{}`: only the menu */
 const open = (what) => {
   location.hash = new URLSearchParams(what);
 };
@@ -163,7 +165,7 @@ async function start() {
     manifestOf('settings.json'),
     openLinked(),
   ]);
-  const persist = { '/chat': 'address', '/manifest': 'address', '/section': 'address' };
+  const persist = { '/chat': 'address', '/manifest': 'address', '/section': 'address', '/openPost': 'address' };
   Object.assign($('app'), { persist, manifest });
   $('kept').manifest = settings;
 }
@@ -201,8 +203,8 @@ notify.addEventListener('click', async () => {
 });
 $('open-settings').addEventListener('click', () => $('settings').showModal());
 
-// Something shared from another app (manifest.webmanifest, share_target) becomes the chosen chat's
-// draft, or a post to write: nothing is sent by it. It may come before the account is back
+// Something shared from another app (manifest.webmanifest, share_target) becomes the draft of a chat
+// or of a post of one's own types, found by one search, or a note: nothing is sent by it. It may come before the account is back
 const received = (shared) => ({
   text: sharedText(shared),
   files: shared.files.map(({ blob, name, type }) => new File([blob], name, { type })),
@@ -210,10 +212,17 @@ const received = (shared) => ({
 registerShareAction({
   id: 'chat',
   label: 'Send in a chat',
-  run: async (shared) => {
-    const id = await shareIntoChat(await chatReady(), received(shared));
+  search: { ...chatSearch(), near: async (query) => chatSearch(await chatReady()).near(query) },
+  run: async (shared, found) => {
+    const id = await shareIntoChat(await chatReady(), received(shared), undefined, found?.id);
     if (id) open({ chat: id });
   },
+});
+registerShareAction({
+  id: 'post-type',
+  label: 'Your post types',
+  search: ownPostTypeSearch(),
+  run: (shared, found) => shareIntoPost(received(shared), { postType: found.id, heading: found.label }),
 });
 registerShareAction({
   id: 'post',
