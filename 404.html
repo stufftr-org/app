@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>stufftr</title>
+  <!-- An invite link to a community (`/invite/<name>#<key>`) has no file here, so GitHub Pages answers
+       with this page, which hands it to the app. The key after # never leaves the browser -->
+  <script>
+    if (location.pathname.startsWith('/invite/')) location.replace(`/#${new URLSearchParams({ invite: location.pathname + location.hash })}`);
+  </script>
+</head>
+<body>
+  <p>This page doesn't exist. <a href="/">Open stufftr</a></p>
+</body>
+</html>
