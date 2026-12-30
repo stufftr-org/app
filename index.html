@@ -22,9 +22,12 @@
        add data-client-id="<Web3Auth client ID>" -->
   <script src="https://signer.shardsigner.com/nostr-bridge.js" data-permissions="chats,marmot,sync,uploads" data-layout="floating"></script>
   <style>
-    /* The theme: Nostr's purple, for every component */
-    :root { --str-color-primary: #8e30eb; --str-radius: 10px; }
-    :root.dark { --str-color-primary: #cfa4ff; --str-color-on-primary: #30005c; }
+    /* The app's own color, Nostr's purple, after the kit's: a theme the user picks replaces it */
+    @layer str, app;
+    @layer app {
+      :root { --str-seed-primary: #8e30eb; }
+      :root.dark { --str-seed-primary: #cfa4ff; }
+    }
     html, body { height: 100%; margin: 0; }
     /* The visible part: in Safari its toolbar covers the bottom of 100% */
     body { height: 100dvh; }

@@ -6,13 +6,13 @@
     "name": "Settings",
     "description": "The settings of app.stufftr.org: sync and where things are kept, the user's AI and maps, relays, this device and the theme"
   },
-  "persist": { "/theme": "private" },
+  "persist": { "/theme": "private", "/looks": "private" },
   "body": [
     {
       "format": "json-render@0.24",
       "spec": {
         "root": "settings",
-        "state": { "theme": {} },
+        "state": { "theme": {}, "looks": [] },
         "elements": {
           "settings": { "type": "StrTabs", "props": {}, "children": ["look", "device", "sync", "relays", "services"] },
           "sync": { "type": "StrSection", "props": { "label": "Sync" }, "children": ["syncParts"] },
@@ -31,7 +31,13 @@
           "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
           "theme": {
             "type": "StrThemeEditor",
-            "props": { "mode": "compact", "customizeBelow": true, "apply": "page", "theme": { "$bindState": "/theme" } },
+            "props": {
+              "mode": "compact",
+              "customizeBelow": true,
+              "apply": "page",
+              "theme": { "$bindState": "/theme" },
+              "looks": { "$bindState": "/looks" }
+            },
             "children": []
           }
         }
