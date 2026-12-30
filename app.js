@@ -41,7 +41,7 @@ import 'https://stufftr.org/kit/split/ai.js';
 
 const $ = (id) => document.getElementById(id);
 setPageChat(undefined); // the account's, once it is known (follow)
-setInviteBase(location.origin); // links to a community made here open here (404.html, openInvite)
+setInviteBase(location.origin); // links to a community made here open here (404.html)
 
 // Where things are kept besides this browser (Evolu loads on first use): in the user's own sync, as
 // they choose in Settings (messages only once they do), and in a history a chat shares
@@ -130,22 +130,6 @@ $('keep-linked').addEventListener('click', async () => {
   else alert(manifest.id ? 'Sign in first: a draft is kept with your account.' : 'Wrong format: the manifest has no "id".');
 });
 
-// An invite link to a community (404.html hands it over): where it leads is shown once the account is
-// known, and joining is a press there. It holds a secret, so it leaves the address first
-async function openInvite() {
-  const invite = openIn('invite');
-  if (!invite) return;
-  history.replaceState(null, '', location.pathname);
-  $('invited').hidden = false;
-  const own = await chatReady();
-  $('invited').hidden = true;
-  const dialog = $('invite');
-  dialog.chat = own;
-  await dialog.updateComplete;
-  dialog.openLink(location.origin + invite);
-}
-addEventListener('hashchange', () => void openInvite());
-
 // A manifest edited here (its "⋯") and saved as a draft: that draft opens
 addEventListener('str-manifest-draft', (event) => open({ manifest: event.detail.address }));
 
@@ -184,7 +168,7 @@ async function start() {
   $('kept').manifest = settings;
 }
 void start();
-void openInvite();
+// An invite link to a community (404.html hands it over): joined, its channel opens
 $('invite').addEventListener('chat-select', (event) => open({ chat: event.detail.id }));
 
 // Where the signer's widget is (see the page's styles)
