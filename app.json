@@ -128,7 +128,8 @@
               "section": {
                 "$state": "/section"
               },
-              "menu": true
+              "menu": true,
+              "noNav": true
             },
             "visible": {
               "$state": "/manifest"

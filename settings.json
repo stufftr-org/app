@@ -31,7 +31,7 @@
           "look": { "type": "StrSection", "props": { "label": "Theme" }, "children": ["theme"] },
           "theme": {
             "type": "StrThemeEditor",
-            "props": { "mode": "compact", "apply": "page", "theme": { "$bindState": "/theme" } },
+            "props": { "mode": "compact", "customizeBelow": true, "apply": "page", "theme": { "$bindState": "/theme" } },
             "children": []
           }
         }
