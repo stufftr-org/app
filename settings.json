@@ -33,6 +33,7 @@
             "type": "StrThemeEditor",
             "props": {
               "mode": "compact",
+              "customizeBelow": true,
               "apply": "page",
               "theme": { "$bindState": "/theme" },
               "looks": { "$bindState": "/looks" }

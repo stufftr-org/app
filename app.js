@@ -11,6 +11,7 @@ import {
   leaveChat,
   notificationsAllowed,
   pageBackend,
+  setInviteBase,
   setPageChat,
   shareIntoChat,
   showNotifications,
@@ -40,6 +41,7 @@ import 'https://stufftr.org/kit/split/ai.js';
 
 const $ = (id) => document.getElementById(id);
 setPageChat(undefined); // the account's, once it is known (follow)
+setInviteBase(location.origin); // links to a community made here open here (404.html)
 
 // Where things are kept besides this browser (Evolu loads on first use): in the user's own sync, as
 // they choose in Settings (messages only once they do), and in a history a chat shares
@@ -90,6 +92,15 @@ async function follow(pubkey) {
 // What is open is in the address: app.json's state follows it, and Back and a reload work
 registerAddressKeeper();
 const openIn = (name) => new URLSearchParams(location.hash.slice(1)).get(name) ?? '';
+/** The account's chat, once somebody is signed in */
+const chatReady = () =>
+  new Promise((resolve) => {
+    const look = () => {
+      if (chat) resolve(chat);
+      else setTimeout(look, 500);
+    };
+    look();
+  });
 /** Opens `{ chat }` or `{ manifest }`; `{}`: only the menu */
 const open = (what) => {
   location.hash = new URLSearchParams(what);
@@ -157,6 +168,8 @@ async function start() {
   $('kept').manifest = settings;
 }
 void start();
+// An invite link to a community (404.html hands it over): joined, its channel opens
+$('invite').addEventListener('chat-select', (event) => open({ chat: event.detail.id }));
 
 // Where the signer's widget is (see the page's styles)
 const placeSigner = ({ loggedIn, pubkey }) => {
@@ -190,14 +203,6 @@ $('open-settings').addEventListener('click', () => $('settings').showModal());
 
 // Something shared from another app (manifest.webmanifest, share_target) becomes the chosen chat's
 // draft, or a post to write: nothing is sent by it. It may come before the account is back
-const chatReady = () =>
-  new Promise((resolve) => {
-    const look = () => {
-      if (chat) resolve(chat);
-      else setTimeout(look, 500);
-    };
-    look();
-  });
 const received = (shared) => ({
   text: sharedText(shared),
   files: shared.files.map(({ blob, name, type }) => new File([blob], name, { type })),
