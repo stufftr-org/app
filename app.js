@@ -165,7 +165,8 @@ async function start() {
     manifestOf('settings.json'),
     openLinked(),
   ]);
-  const persist = { '/chat': 'address', '/manifest': 'address', '/section': 'address', '/openPost': 'address' };
+  // The group's space with its manifest: without it, a reload would post to everyone by default
+  const persist = { '/chat': 'address', '/manifest': 'address', '/section': 'address', '/space': 'address', '/openPost': 'address' };
   Object.assign($('app'), { persist, manifest });
   $('kept').manifest = settings;
 }

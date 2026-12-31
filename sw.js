@@ -1,5 +1,5 @@
 // The app's service worker: stufftr's parts (@stufftr/pwa). It keeps the app for offline;
-// conversations are on the device already. A new version of the page: change 'v16'.
+// conversations are on the device already. A new version of the page: change 'v17'.
 // The kit comes live from its CDN: listed files and everything under KIT are fetched from the
 // network first, the cache is used only offline, so kit fixes arrive without a new version here.
 const KIT = 'https://stufftr.org/kit/';
@@ -28,7 +28,7 @@ StufftrPwa.startServiceWorker({
       `${KIT}split/pwa.js`,
       `${KIT}split/sync.js`,
     ],
-    'v16',
+    'v17',
     'stufftr-app'
   ),
   // The kit's split chunks, and the sign-in widget, kept for offline too

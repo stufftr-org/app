@@ -20,6 +20,7 @@
           "chat": "",
           "manifest": "",
           "section": "",
+          "space": "",
           "openPost": "",
           "added": [],
           "pinned": [],
@@ -95,6 +96,9 @@
               "section": {
                 "$bindState": "/section"
               },
+              "space": {
+                "$bindState": "/space"
+              },
               "post": {
                 "$bindState": "/openPost"
               },
@@ -135,6 +139,9 @@
               },
               "section": {
                 "$state": "/section"
+              },
+              "space": {
+                "$state": "/space"
               },
               "menu": true,
               "noNav": true
