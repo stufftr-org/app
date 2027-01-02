@@ -11,6 +11,7 @@ import {
   leaveChat,
   notificationsAllowed,
   pageBackend,
+  setChatAddress,
   setInviteBase,
   setPageChat,
   chatSearch,
@@ -40,6 +41,9 @@ import { keepMapSettingsIn } from 'https://stufftr.org/kit/split/map.js';
 import { spaceRows, startEvolustrSync } from 'https://stufftr.org/kit/split/sync.js';
 // "Fill with AI" and its settings: small, the rest loads when somebody opens them
 import 'https://stufftr.org/kit/split/ai.js';
+
+// Links to a person lead here: the page opens `#chat=npub1…` itself (`<str-chat-new invites>`)
+setChatAddress(`${location.origin}/`);
 
 const $ = (id) => document.getElementById(id);
 setPageChat(undefined); // the account's, once it is known (follow)
