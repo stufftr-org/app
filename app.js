@@ -61,8 +61,9 @@ $('kept').addEventListener('click', (event) => {
   if (isSync && path.some((e) => e.part?.contains('primary'))) $('settings').close();
 });
 startChatHistory({ open: openRows, sync });
-// Profiles, follow lists and relay lists, offline too; "On this device" shows them with limits
-startOfflineCache({ plan: { kinds: [0, 3, 10002] } });
+// Profiles, follow lists and relay lists of everybody seen, offline too, so names show at once; "On
+// this device" shows them with limits
+startOfflineCache({ plan: { kinds: [0, 3, 10002], seen: true } });
 
 // The account: whoever is signed in with the page's signer, where another one is added and chosen
 const signers = pageBackend(browserChatSigner());
